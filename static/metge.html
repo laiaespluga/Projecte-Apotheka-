@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APOTHEKA - Portal Mèdic (Emissió de Recepta QR)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #eef2f5; margin: 0; padding: 30px; display: flex; flex-direction: column; align-items: center; }
+        .header-bar { width: 100%; max-width: 540px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        h1 { color: #1e293b; margin: 0; font-size: 22px; }
+        .btn-back { text-decoration: none; background: #cbd5e1; color: #1e293b; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+        .panel { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); width: 100%; max-width: 540px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 6px; text-transform: uppercase; }
+        select, input[type="text"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; background: #fff; }
+        .alerta-pacient { background: #fef2f2; border-left: 4px solid #ef4444; padding: 10px; font-size: 13px; color: #991b1b; margin-top: 6px; border-radius: 4px; display: none; }
+        .btn-primary { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-primary:hover { background: #0369a1; }
+        .btn-secondary { width: 100%; padding: 12px; background: #10b981; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        .btn-secondary:hover { background: #059669; }
+        #qr-resultat { margin-top: 25px; flex-direction: column; align-items: center; padding-top: 20px; border-top: 1px solid #e2e8f0; display: none; text-align: center; }
+        canvas#qr-canvas { padding: 10px; background: white; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .codi-badge { background: #e0f2fe; color: #0369a1; font-family: monospace; font-size: 18px; font-weight: bold; padding: 6px 14px; border-radius: 6px; margin: 12px 0 4px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <h1>🩺 Consulta Mèdica - Recepta QR</h1>
+        <a href="/" class="btn-back">← Tornar al Quiosc</a>
+    </div>
+
+    <div class="panel">
+        <div class="form-group">
+            <label>Pacient registrat</label>
+            <select id="select-pacient" onchange="mostrarInfoPacient()"></select>
+            <div id="info-clinica-pacient" class="alerta-pacient"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Medicament a prescriure (Catàleg CIMA)</label>
+            <select id="select-medicament"></select>
+        </div>
+
+        <div class="form-group">
+            <label>Caixes / Unitats prescrites</label>
+            <input type="number" id="input-quantitat" value="1" min="1" max="5">
+        </div>
+
+        <div class="form-group">
+            <label>Pauta i indicacions</label>
+            <input type="text" id="input-pauta" value="1 comprimit cada 8 hores després dels àpats">
+        </div>
+
+        <button type="button" class="btn-primary" onclick="emetreReceptaQR()">Emetre Recepta i Generar QR</button>
+
+        <div id="qr-resultat">
+            <canvas id="qr-canvas"></canvas>
+            <div class="codi-badge" id="text-codi-qr"></div>
+            <div style="font-size: 13px; color: #64748b;">Descarrega aquesta imatge per escanejar-la a la farmàcia</div>
+            <button type="button" class="btn-secondary" onclick="descarregarQR()">⬇ Descarregar Imatge QR (PNG)</button>
+        </div>
+    </div>
+
+    <script>
+        let llistaPacients = [];
+        let ultimCodiGenerat = "";
+
+        async function carregarDades() {
+            const resp = await fetch('/api/metge/dades-formulari');
+            const dades = await resp.json();
+            llistaPacients = dades.usuaris;
+
+            const selPacient = document.getElementById('select-pacient');
+            selPacient.innerHTML = dades.usuaris.map(u =>
+                `<option value="${u.dni_nie}">${u.nom_complet} (${u.dni_nie})</option>`
+            ).join('');
+
+            const selMed = document.getElementById('select-medicament');
+            selMed.innerHTML = dades.medicaments.map(m =>
+                `<option value="${m.cn}">[${m.requereix_recepta ? 'AMB RECEPTA' : 'OTC'}] ${m.nom_oficial}</option>`
+            ).join('');
+
+            mostrarInfoPacient();
+        }
+
+        function mostrarInfoPacient() {
+            const dni = document.getElementById('select-pacient').value;
+            const pacient = llistaPacients.find(p => p.dni_nie === dni);
+            const box = document.getElementById('info-clinica-pacient');
+
+            if (pacient && (pacient.alergies || pacient.patologies)) {
+                box.style.display = 'block';
+                box.innerHTML = `⚠️ <strong>Historial clínic:</strong> Al·lèrgies: ${pacient.alergies || 'Cap'} | Patologies: ${pacient.patologies || 'Cap'}`;
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        async function emetreReceptaQR() {
+            const payload = {
+                dni_nie: document.getElementById('select-pacient').value,
+                cn: document.getElementById('select-medicament').value,
+                quantitat_prescrita: parseInt(document.getElementById('input-quantitat').value) || 1,
+                pauta: document.getElementById('input-pauta').value.trim()
+            };
+
+            const resp = await fetch('/api/metge/crear-recepta', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!resp.ok) {
+                const err = await resp.json();
+                alert(err.detail || "Error en crear la recepta");
+                return;
+            }
+
+            const res = await resp.json();
+            ultimCodiGenerat = res.codi_qr;
+
+            // El QR conté directament el codi_qr registrat a la BD (ex: QR-MED-A1B2C3)
+            new QRious({
+                element: document.getElementById('qr-canvas'),
+                value: res.codi_qr,
+                size: 240,
+                padding: 20,
+                level: 'M'
+            });
+
+            document.getElementById('text-codi-qr').innerText = res.codi_qr;
+            document.getElementById('qr-resultat').style.display = 'flex';
+        }
+
+        function descarregarQR() {
+            const canvas = document.getElementById('qr-canvas');
+            const link = document.createElement('a');
+            link.download = `${ultimCodiGenerat || 'recepta_qr'}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        carregarDades();
+    </script>
+</body>
+</html>
