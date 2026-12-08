@@ -2,7 +2,7 @@ import os
 from datetime import datetime
 from sqlalchemy import (
     create_engine, Column, String, Integer, Float, Boolean,
-    DateTime, ForeignKey, Text, text 
+    DateTime, ForeignKey, Text, text
 )
 from sqlalchemy.orm import declarative_base, sessionmaker
 
@@ -73,6 +73,7 @@ class ReceptaQR(Base):
     dni_nie = Column(String(15), ForeignKey("usuaris.dni_nie"), nullable=False)
     cn = Column(String(10), ForeignKey("medicaments.cn"), nullable=False)
     quantitat_prescrita = Column(Integer, default=1)
+    pauta = Column(Text, default="Segons indicació mèdica")
     dispensada = Column(Boolean, default=False)
 
 
@@ -115,6 +116,7 @@ def init_db():
         for col_sql in [
             "ALTER TABLE comandes_cua ADD COLUMN motiu_rebuig TEXT",
             "ALTER TABLE comandes_cua ADD COLUMN moviments_json TEXT",
+            "ALTER TABLE receptes_qr ADD COLUMN pauta TEXT DEFAULT 'Segons indicació mèdica'",
         ]:
             try:
                 conn.execute(text(col_sql))

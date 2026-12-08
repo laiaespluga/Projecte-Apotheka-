@@ -1,4 +1,6 @@
 import json
+import random
+import string
 import unicodedata
 from datetime import datetime, timedelta
 from typing import List, Optional
@@ -53,6 +55,16 @@ class UsuariCreate(BaseModel):
     medicacio_habitual: List[str] = []
 
 
+class UsuariUpdate(BaseModel):
+    nom_complet: str
+    edat: int
+    password: Optional[str] = None
+    registrar_empremta: bool = False
+    alergies: List[str] = []
+    patologies: List[str] = []
+    medicacio_habitual: List[str] = []
+
+
 class LoginRequest(BaseModel):
     dni_nie: str
     password: str
@@ -92,6 +104,13 @@ class RobotEstatRequest(BaseModel):
     bloquejat: bool
 
 
+class ReceptaCreateRequest(BaseModel):
+    dni_nie: str
+    cn: str
+    quantitat_prescrita: int = 1
+    pauta: str = "1 comprimit cada 8 hores"
+
+
 @app.on_event("startup")
 def startup_event():
     executar_sincronitzacio_completa()
@@ -109,6 +128,80 @@ def index():
 def panell_farmacia():
     return FileResponse("static/farmacia.html")
 
+
+@app.get("/metge")
+def panell_metge():
+    return FileResponse("static/metge.html")
+
+
+# --- ENDPOINTS PORTAL MÈDIC (CREACIÓ DE RECEPTA QR) ---
+
+@app.get("/api/metge/dades-formulari")
+def obtenir_dades_formulari_metge(db: Session = Depends(get_db)):
+    usuaris = db.query(Usuari).all()
+    medicaments = db.query(Medicament).all()
+    return {
+        "usuaris": [
+            {
+                "dni_nie": u.dni_nie,
+                "nom_complet": u.nom_complet,
+                "edat": u.edat,
+                "alergies": u.alergies,
+                "patologies": u.patologies
+            }
+            for u in usuaris
+        ],
+        "medicaments": [
+            {
+                "cn": m.cn,
+                "nom_oficial": m.nom_oficial,
+                "principi_actiu": m.principi_actiu,
+                "requereix_recepta": m.requereix_recepta
+            }
+            for m in medicaments
+        ]
+    }
+
+
+@app.post("/api/metge/crear-recepta")
+def crear_recepta_qr(dades: ReceptaCreateRequest, db: Session = Depends(get_db)):
+    usuari = db.query(Usuari).filter(Usuari.dni_nie == dades.dni_nie.strip().upper()).first()
+    if not usuari:
+        raise HTTPException(status_code=404, detail="Pacient no trobat.")
+
+    med = db.query(Medicament).filter(Medicament.cn == dades.cn.strip()).first()
+    if not med:
+        raise HTTPException(status_code=404, detail="Medicament no trobat.")
+
+    sufix = "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    codi_qr = f"QR-MED-{sufix}"
+    while db.query(ReceptaQR).filter(ReceptaQR.codi_qr == codi_qr).first():
+        sufix = "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
+        codi_qr = f"QR-MED-{sufix}"
+
+    nova_recepta = ReceptaQR(
+        codi_qr=codi_qr,
+        dni_nie=usuari.dni_nie,
+        cn=med.cn,
+        quantitat_prescrita=max(1, dades.quantitat_prescrita),
+        pauta=dades.pauta.strip() or "Segons indicació mèdica",
+        dispensada=False
+    )
+    db.add(nova_recepta)
+    db.commit()
+
+    return {
+        "ok": True,
+        "codi_qr": codi_qr,
+        "pacient": usuari.nom_complet,
+        "dni_nie": usuari.dni_nie,
+        "medicament": med.nom_oficial,
+        "quantitat": nova_recepta.quantitat_prescrita,
+        "pauta": nova_recepta.pauta
+    }
+
+
+# --- ENDPOINTS CLÍNICS, USUARIS I CATÀLEG ---
 
 @app.get("/api/cerca-clinica")
 def cerca_clinica_predictiva(tipus: str, q: str = "", db: Session = Depends(get_db)):
@@ -263,16 +356,6 @@ def registrar_usuari(dades: UsuariCreate, db: Session = Depends(get_db)):
     }
 
 
-class UsuariUpdate(BaseModel):
-    nom_complet: str
-    edat: int
-    password: Optional[str] = None
-    registrar_empremta: bool = False
-    alergies: List[str] = []
-    patologies: List[str] = []
-    medicacio_habitual: List[str] = []
-
-
 @app.put("/api/usuaris/{dni_nie}")
 def actualitzar_usuari(dni_nie: str, dades: UsuariUpdate, db: Session = Depends(get_db)):
     dni_net = dni_nie.strip().upper()
@@ -399,6 +482,7 @@ def validar_qr(codi_qr: str, db: Session = Depends(get_db)):
     return {
         "codi_qr": rec.codi_qr,
         "quantitat_prescrita": rec.quantitat_prescrita,
+        "pauta": rec.pauta or "Segons indicació mèdica",
         "usuari": {
             "dni_nie": usuari.dni_nie,
             "nom_complet": usuari.nom_complet,
@@ -601,6 +685,7 @@ def consultar_estat_comanda(comanda_id: int, db: Session = Depends(get_db)):
         "moviments": moviments
     }
 
+
 # --- ENDPOINTS PANELL INTERN DE FARMÀCIA ---
 
 @app.get("/api/farmacia/estat")
@@ -711,7 +796,7 @@ def dispensar_comanda_farmacia(comanda_id: int, db: Session = Depends(get_db)):
             status_code=400,
             detail="El robot està bloquejat per una incidència. Prem 'Alliberar / Reiniciar' abans de dispensar."
         )
-    
+
     c = db.query(ComandaCua).filter(ComandaCua.id == comanda_id).first()
     if not c:
         raise HTTPException(status_code=404, detail="Comanda no trobada.")
@@ -763,6 +848,7 @@ def reabastir_lot_fefo(lot_id: int, dades: ReabastirLotRequest, db: Session = De
     lot.data_caducitat = nova_cad.strftime("%Y-%m-%d")
     db.commit()
     return {"ok": True, "quantitat": lot.quantitat, "data_caducitat": lot.data_caducitat}
+
 
 @app.get("/api/robot/estat")
 def obtenir_estat_robot():
