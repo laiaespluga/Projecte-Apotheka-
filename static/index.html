@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>APOTHEKA · Autoservicio Farmacéutico</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Llibreria jsQR per llegir imatges QR descarregades del metge -->
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <style>
         body { font-family: 'Inter', system-ui, -apple-system, sans-serif; user-select: none; }
@@ -20,53 +19,77 @@
 </head>
 <body class="bg-slate-100 h-screen flex flex-col overflow-hidden">
 
-    <!-- CABECERA SUPERIOR -->
-    <header class="bg-teal-700 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-4 shadow-md z-20">
-        <div class="flex flex-wrap items-center gap-3 md:gap-4">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="anarA('inici')">
-                <span class="text-3xl bg-white text-teal-700 w-11 h-11 rounded-2xl flex items-center justify-center font-black shadow">+</span>
-                <div>
-                    <h1 class="text-2xl font-black tracking-tight">APOTHEKA</h1>
-                    <p class="text-xs text-teal-100">Conectado a CIMA AEMPS · Dispensación Robotizada</p>
+    <!-- CABECERA SUPERIOR UNIFICADA -->
+    <header class="bg-teal-700 text-white px-6 h-20 flex justify-between items-center gap-4 shadow-md z-20 shrink-0">
+        <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="anarA('inici')">
+            <div class="bg-white text-teal-700 w-11 h-11 rounded-2xl flex items-center justify-center shadow p-1.5">
+                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                    <path d="M12 24c0 9 8.5 15.5 20 15.5S52 33 52 24H12z"/>
+                    <rect x="30.2" y="38" width="3.6" height="17"/>
+                    <path d="M20 57c0-2.2 5.4-3.5 12-3.5s12 1.3 12 3.5H20z"/>
+                    <path d="M35.5 14.5c1.5-2.2 1-5-1.3-6.5-2.8-1.8-6.8-1.2-9.2 1.3-2.6 2.7-2.7 7-.3 9.9 2.3 2.7 6.3 3.7 9.8 5.2 4.1 1.7 6.5 4.7 6.2 8.4-.3 3.5-3.2 5.9-7.2 7.1-3.4 1-6.5 2.4-6.7 5.2-.2 2.4 1.9 4.2 5.1 4.9 3.1.7 6.4 1.4 8.2 3.4.5.6-.1 1.3-.9 1.1-2.5-.7-5.6-1.1-8.7-2.1-4.3-1.4-6.8-4.3-6.4-7.9.4-3.7 3.7-5.7 7.6-6.9 3.1-1 5.4-2.5 5.6-4.9.2-2.3-1.6-4-5-5.4-4-1.6-8.6-3-11.3-6.4-3.3-4.1-3-10.3.7-14.1 3.7-3.8 9.7-4.5 13.8-1.7 3.5 2.4 4.2 6.8 1.9 10.1-.6.9-1.9.8-2.3-.1-.4-.9-.1-1.8.4-2.5z"/>
+                    <ellipse cx="35.2" cy="14.2" rx="2.6" ry="3.6" transform="rotate(-18 35.2 14.2)"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-black tracking-tight">APOTHEKA</h1>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+            <div id="menu-portals-wrapper" class="relative">
+                <button type="button" onclick="toggleMenuPortals(event)"
+                        class="bg-teal-800/90 hover:bg-teal-900 text-teal-100 border border-teal-500/80 font-bold text-xs px-3.5 py-2.5 rounded-2xl flex items-center gap-2 transition shadow-sm">
+                    <span>⚙️ Portales</span>
+                    <svg id="icon-chevron-portals" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+
+                <div id="dropdown-portals" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-slate-800">
+                    <div class="px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                        Acceso Profesional
+                    </div>
+                    <a href="/farmacia" class="flex items-start gap-3 px-4 py-3 hover:bg-teal-50 transition">
+                        <span class="text-xl bg-teal-100 text-teal-700 w-9 h-9 rounded-xl flex items-center justify-center shrink-0">🏥</span>
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-800">Panel Interno Farmacia</div>
+                            <div class="text-[11px] text-slate-500">Incidencias en mostrador, robot y stock FEFO</div>
+                        </div>
+                    </a>
+                    <a href="/metge" class="flex items-start gap-3 px-4 py-3 hover:bg-indigo-50 transition border-t border-slate-100">
+                        <span class="text-xl bg-indigo-100 text-indigo-700 w-9 h-9 rounded-xl flex items-center justify-center shrink-0">🩺</span>
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-800">Portal Médico</div>
+                            <div class="text-[11px] text-slate-500">Emisión de recetas electrónicas QR</div>
+                        </div>
+                    </a>
                 </div>
             </div>
 
-            <!-- ACCESO INDEPENDIENTE AL PANEL INTERNO DE FARMACIA -->
-            <a href="/farmacia" target="_blank" class="bg-teal-900/90 hover:bg-teal-950 text-teal-100 font-bold text-xs px-4 py-2.5 rounded-xl border border-teal-400/40 transition shadow-sm">
-                🏥 Panel Interno Farmacia
-            </a>
-
-            <!-- ACCESO AL SIMULADOR DE CONSULTA MÉDICA (GENERAR QR) -->
-            <a href="/metge" target="_blank" class="bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl border border-sky-300/40 transition shadow-sm">
-                🩺 Portal Médico (Generar QR)
-            </a>
-        </div>
-
-        <!-- AVISO DE ROBOT BLOQUEADO -->
-        <div id="banner-robot-bloquejat" class="hidden bg-red-600 text-white px-6 py-3 text-center text-sm font-extrabold shadow-md z-20">
-            ⚠️ Servicio temporalmente interrumpido: el robot dispensador está en revisión técnica. Espera a que la farmacia lo reinicie.
-        </div>
-
-        <!-- RECUADRO EXCLUSIVO DE ESTADO DE SESIÓN Y USUARIO -->
-        <div class="flex items-center gap-2.5 bg-teal-800 px-4 py-2 rounded-2xl border border-teal-500">
-            <div class="text-right mr-1">
-                <div id="header-nom" class="font-bold text-sm">Usuario No Identificado</div>
-                <div id="header-info" class="text-xs text-teal-200">Inicia sesión o regístrate por seguridad clínica</div>
+            <div class="flex items-center gap-2.5 bg-teal-800 px-4 py-2 rounded-2xl border border-teal-500 shrink-0">
+                <div class="text-right mr-1">
+                    <div id="header-nom" class="font-bold text-sm">Usuario No Identificado</div>
+                    <div id="header-info" class="text-xs text-teal-200">Inicia sesión o regístrate por seguridad clínica</div>
+                </div>
+                <button id="btn-header-perfil" onclick="obrirPaginaEdicioPerfil()" class="hidden bg-white text-teal-800 font-extrabold text-xs px-4 py-2.5 rounded-xl hover:bg-teal-50 shadow transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Mi Perfil
+                </button>
+                <button id="btn-header-auth" onclick="obrirLoginDesDeVistaActual()" class="bg-white text-teal-800 font-extrabold text-xs px-4 py-2.5 rounded-xl hover:bg-teal-50 shadow transition">
+                    Iniciar Sesión
+                </button>
+                <button id="btn-header-logout" onclick="tancarSessio()" class="hidden bg-red-500/85 hover:bg-red-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition">
+                    Salir
+                </button>
             </div>
-            <button id="btn-header-perfil" onclick="obrirPaginaEdicioPerfil()" class="hidden bg-white text-teal-800 font-extrabold text-xs px-4 py-2.5 rounded-xl hover:bg-teal-50 shadow transition flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                Mi Perfil
-            </button>
-            <button id="btn-header-auth" onclick="anarA('login')" class="bg-white text-teal-800 font-extrabold text-xs px-4 py-2.5 rounded-xl hover:bg-teal-50 shadow transition">
-                Iniciar Sesión
-            </button>
-            <button id="btn-header-logout" onclick="tancarSessio()" class="hidden bg-red-500/85 hover:bg-red-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition">
-                Salir
-            </button>
         </div>
     </header>
+
+    <!-- AVISO DE ROBOT BLOQUEADO -->
+    <div id="banner-robot-bloquejat" class="hidden bg-red-600 text-white px-6 py-2.5 text-center text-sm font-extrabold shadow-md z-20">
+        ⚠️ Servicio temporalmente interrumpido: el robot dispensador está en revisión técnica. Espera a que la farmacia lo reinicie.
+    </div>
 
     <!-- VISTA 1: SELECCIÓN INICIAL -->
     <main id="vista-inici" class="flex-1 overflow-y-auto flex flex-col items-center justify-start p-6 md:p-8">
@@ -80,7 +103,7 @@
                 <button onclick="obrirCatalegOTC()" class="touch-btn bg-white p-8 md:p-10 rounded-3xl shadow-xl border-4 border-transparent hover:border-teal-500 flex flex-col items-center text-center transition">
                     <div class="w-20 h-20 md:w-24 md:h-24 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center text-4xl md:text-5xl mb-5">🛒</div>
                     <h3 class="text-2xl md:text-3xl font-black text-slate-800">Sin Receta</h3>
-                    <p class="text-slate-500 mt-2">Medicamentos OTC, alivio de síntomas y recomendaciones personalizadas</p>
+                    <p class="text-slate-500 mt-2">Compra directa de medicamentos de venta libre y cuidado diario</p>
                     <span class="mt-6 bg-teal-600 text-white font-bold py-3.5 px-6 rounded-2xl w-full text-lg">Explorar Catálogo →</span>
                 </button>
 
@@ -97,7 +120,6 @@
     <!-- VISTA 2: INICIO DE SESIÓN -->
     <main id="vista-login" class="hidden flex-1 flex items-center justify-center p-6 overflow-y-auto">
         <div class="bg-white rounded-3xl shadow-xl max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden border border-slate-200">
-            
             <div class="bg-teal-50 p-10 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-teal-100">
                 <span class="bg-teal-200/70 text-teal-900 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-4">Acceso Biométrico Rápido</span>
                 <h3 class="text-2xl font-black text-slate-800">Inicio con Huella Dactilar</h3>
@@ -115,9 +137,10 @@
                 <div class="mt-4 pt-4 border-t border-teal-200/60 w-full">
                     <span class="text-[11px] text-slate-400 block mb-2">Simular huella de usuario registrado:</span>
                     <div class="flex flex-wrap justify-center gap-1.5 text-xs">
-                        <button onclick="loginEmpremtaDirecta('FP-X1234567C')" class="bg-white border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700 hover:bg-teal-100">Josep (Úlcera/HTA)</button>
-                        <button onclick="loginEmpremtaDirecta('FP-87654321B')" class="bg-white border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700 hover:bg-teal-100">Laia (Embarazo)</button>
-                        <button onclick="loginEmpremtaDirecta('FP-12345678A')" class="bg-white border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700 hover:bg-teal-100">Marc (Alergia)</button>
+                        <button type="button" onclick="loginEmpremtaDirecta('FP-X1234567C')" class="bg-white border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700 hover:bg-teal-100">Josep (Úlcera/HTA)</button>
+                        <button type="button" onclick="loginEmpremtaDirecta('FP-87654321B')" class="bg-white border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700 hover:bg-teal-100">Laia (Embarazo)</button>
+                        <button type="button" onclick="loginEmpremtaDirecta('FP-12345678A')" class="bg-white border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700 hover:bg-teal-100">Marc (Alergia)</button>
+                        <button type="button" onclick="loginEmpremtaDirecta('FP-45678912D')" class="bg-white border border-teal-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700 hover:bg-teal-100">Clara (Sin patologías)</button>
                     </div>
                 </div>
             </div>
@@ -126,7 +149,7 @@
                 <div>
                     <div class="flex justify-between items-center mb-6">
                         <h3 class="text-2xl font-black text-slate-800">Iniciar Sesión</h3>
-                        <button onclick="anarA('inici')" class="text-sm font-bold text-slate-400 hover:text-slate-700">← Volver</button>
+                        <button onclick="tornarDespresAuth()" class="text-sm font-bold text-slate-400 hover:text-slate-700">← Volver</button>
                     </div>
 
                     <div class="space-y-4">
@@ -209,7 +232,6 @@
                     <h4 class="font-extrabold text-slate-700 mb-1 flex items-center gap-2"><span>🩺</span> 2. Historial Médico</h4>
                     <p class="text-xs text-slate-500 mb-4">Selecciona las opciones frecuentes en un clic o escribe para buscar en la base de datos oficial:</p>
 
-                    <!-- BUSCADOR 1: ALERGIAS -->
                     <div class="mb-6">
                         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alergias e Intolerancias</label>
                         <div id="tags-alergies" class="flex flex-wrap gap-1.5 mb-2"></div>
@@ -227,7 +249,6 @@
                         </div>
                     </div>
 
-                    <!-- BUSCADOR 2: PATOLOGÍAS -->
                     <div class="mb-6">
                         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Patologías o Condiciones Médicas</label>
                         <div id="tags-patologies" class="flex flex-wrap gap-1.5 mb-2"></div>
@@ -246,7 +267,6 @@
                         </div>
                     </div>
 
-                    <!-- BUSCADOR 3: MEDICACIÓN HABITUAL -->
                     <div class="mb-4">
                         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Medicación Habitual (Catálogo Oficial CIMA AEMPS)</label>
                         <div id="tags-medicacio" class="flex flex-wrap gap-1.5 mb-2"></div>
@@ -260,6 +280,16 @@
                 <button id="btn-guardar-perfil" onclick="guardarFormulariPerfil()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-black py-4 rounded-2xl text-lg shadow-lg transition">
                     Finalizar Registro y Acceder →
                 </button>
+
+                <div id="zona-eliminar-perfil" class="hidden pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-xs text-slate-500">
+                        <span class="font-bold text-slate-700">¿Deseas darte de baja de APOTHEKA?</span><br>
+                        Se eliminarán tus datos personales e historial clínico del sistema.
+                    </div>
+                    <button type="button" onclick="obrirModalEliminarPerfil()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-extrabold text-xs px-4 py-3 rounded-xl transition shrink-0">
+                        🗑️ Eliminar mi Perfil
+                    </button>
+                </div>
             </div>
         </div>
     </main>
@@ -267,50 +297,35 @@
     <!-- VISTA 4: CATÁLOGO SIN RECETA -->
     <main id="vista-otc" class="hidden flex-1 flex overflow-hidden">
         <div class="flex-1 flex flex-col p-6 overflow-y-auto">
-            <!-- FILTRO RÁPIDO DE ALERGIAS / INCOMPATIBILIDADES PARA USUARIO NO IDENTIFICADO -->
-            <div id="box-anonim-incompatibilitats" class="mb-4 bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <div class="text-xs font-black uppercase text-amber-900">Usuario no identificado · Indicar alergias o incompatibilidades previas</div>
-                    <div class="text-[11px] text-amber-800">Marca las incompatibilidades o condiciones a comprobar antes de comprar:</div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <label class="inline-flex items-center gap-1.5 bg-white border border-amber-300 px-2.5 py-1.5 rounded-xl font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" class="anon-contra accent-amber-600" value="hipertension" onchange="actualitzarAvisAnonim()"> Hipertensión
-                    </label>
-                    <label class="inline-flex items-center gap-1.5 bg-white border border-amber-300 px-2.5 py-1.5 rounded-xl font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" class="anon-contra accent-amber-600" value="embarazo" onchange="actualitzarAvisAnonim()"> Embarazo
-                    </label>
-                    <label class="inline-flex items-center gap-1.5 bg-white border border-amber-300 px-2.5 py-1.5 rounded-xl font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" class="anon-contra accent-amber-600" value="ulcera" onchange="actualitzarAvisAnonim()"> Úlcera / Estómago
-                    </label>
-                    <label class="inline-flex items-center gap-1.5 bg-white border border-amber-300 px-2.5 py-1.5 rounded-xl font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" class="anon-contra accent-amber-600" value="glaucoma" onchange="actualitzarAvisAnonim()"> Glaucoma
-                    </label>
-                    <input id="anon-contra-extra" oninput="actualitzarAvisAnonim()" type="text" placeholder="Otra incompatibilidad..." class="bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs outline-none w-40">
-                </div>
-            </div>
-
             <div class="flex flex-wrap gap-3 mb-5">
                 <button onclick="anarA('inici')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2.5 rounded-xl">← Inicio</button>
-                <input id="cerca-otc" oninput="pintarProductes()" type="text" placeholder="🔍 Buscar medicamento o principio activo..." 
-                       class="flex-1 min-w-[240px] bg-white border-2 border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2.5 outline-none">
+                <div class="relative flex-1 min-w-[240px] flex items-center">
+                    <input id="cerca-otc" oninput="gestionarInputCercaOTC()" type="text" 
+                           placeholder="🔍 Buscar medicamento, principio activo o síntoma (ej: dolor menstrual, acidez, tos...)" 
+                           class="w-full bg-white border-2 border-slate-200 focus:border-teal-500 rounded-xl pl-4 pr-11 py-2.5 outline-none">
+                    <button id="btn-netejar-cerca" type="button" onclick="netejarCercaOTC()" title="Borrar búsqueda"
+                            class="hidden absolute right-3 w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-xs flex items-center justify-center transition">
+                        ✕
+                    </button>
+                </div>
                 <div id="filtres-categoria" class="flex gap-2 overflow-x-auto"></div>
             </div>
             <div id="graella-otc" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pb-8"></div>
         </div>
 
         <aside class="w-96 bg-white border-l border-slate-200 flex flex-col shadow-xl">
-            <div class="p-5 bg-slate-800 text-white flex justify-between items-center">
+            <div class="p-5 bg-slate-800 text-white flex justify-between items-center shrink-0">
                 <h3 class="text-lg font-extrabold">🛍️ Cesta de Compra</h3>
                 <button onclick="buidarCistella()" class="text-xs text-slate-300 hover:text-white underline">Vaciar</button>
             </div>
             <div id="llista-cistella" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
-            <div class="p-5 bg-slate-50 border-t border-slate-200">
-                <div class="flex justify-between text-2xl font-black text-slate-900 mb-4">
+            <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
+                <div id="suggeriments-cistella"></div>
+                <div class="flex justify-between text-2xl font-black text-slate-900 pt-1">
                     <span>Total</span>
                     <span id="total-cistella">0,00 €</span>
                 </div>
-                <button id="btn-confirmar-otc" onclick="iniciarFluxConfirmacioOTC()" disabled
+                <button id="btn-confirmar-otc" onclick="iniciarConfirmacioComanda()" disabled
                         class="w-full bg-teal-600 disabled:bg-slate-300 hover:bg-teal-700 text-white font-black py-4 rounded-2xl text-lg shadow">
                     Confirmar Pedido →
                 </button>
@@ -318,30 +333,26 @@
         </aside>
     </main>
 
-    <!-- VISTA 5: VENTA CON RECETA QR (ESCÁNER DE IMAGEN + CÓDIGO MANUAL) -->
-    <main id="vista-qr" class="hidden flex-1 overflow-y-auto flex flex-col items-center justify-start md:justify-center p-6 md:p-8">
-        <div class="bg-white p-8 md:p-10 rounded-3xl shadow-xl max-w-xl w-full text-center border border-slate-200 my-auto">
-            <div class="flex justify-between items-center mb-4">
+    <!-- VISTA 5: VENTA CON RECETA QR -->
+    <main id="vista-qr" class="hidden flex-1 overflow-y-auto flex flex-col items-center justify-start p-6 md:p-8">
+        <div class="bg-white p-8 md:p-10 rounded-3xl shadow-xl max-w-2xl w-full text-center border border-slate-200 my-auto">
+            <div class="flex justify-start items-center mb-4">
                 <button onclick="anarA('inici')" class="text-slate-400 hover:text-slate-700 font-bold">← Volver</button>
-                <a href="/metge" target="_blank" class="text-xs font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-xl transition">
-                    🩺 Crear nueva receta QR →
-                </a>
             </div>
 
             <div class="text-5xl mb-2">📷</div>
             <h2 class="text-2xl md:text-3xl font-black text-slate-800">Lectura de Receta Electrónica QR</h2>
-            <p class="text-slate-500 mt-1.5 text-sm">Escanea la imagen QR descargada de la consulta médica o introduce su código manualmente.</p>
+            <p class="text-slate-500 mt-1.5 text-sm">Acerca el código QR de tu receta al lector óptico o introduce el código manualmente.</p>
 
-            <!-- ZONA D'ESCANEIG D'IMATGE QR (COMPATIBLE AMB METGE.HTML) -->
             <div id="dropzone-qr"
                  onclick="document.getElementById('qr-file-input').click()"
                  ondragover="event.preventDefault(); this.classList.add('bg-indigo-100', 'border-indigo-600');"
                  ondragleave="this.classList.remove('bg-indigo-100', 'border-indigo-600');"
                  ondrop="gestionarDropQR(event)"
-                 class="mt-5 border-2 border-dashed border-indigo-400 bg-indigo-50/70 hover:bg-indigo-100/80 rounded-2xl p-6 cursor-pointer transition">
-                <div class="text-3xl mb-1.5">🖼️</div>
-                <div class="font-extrabold text-indigo-800 text-base">Haz clic o arrastra aquí la imagen del QR</div>
-                <div class="text-xs text-indigo-600 mt-1">Lectura óptica automática (PNG, JPG) generada por el médico</div>
+                 class="mt-5 border-2 border-dashed border-indigo-400 bg-indigo-50/70 hover:bg-indigo-100/80 rounded-2xl p-6 cursor-pointer transition group">
+                <div class="text-4xl mb-2 group-hover:scale-110 transition-transform">📟</div>
+                <div class="font-extrabold text-indigo-900 text-base">Activar Lector Óptico QR</div>
+                <div class="text-xs text-indigo-600 mt-1 font-medium">(Simulación de escáner: haz clic para importar la imagen del código QR)</div>
             </div>
             <input type="file" id="qr-file-input" accept="image/*" class="hidden" onchange="llegirImatgeQR(event)">
             <canvas id="qr-hidden-canvas" class="hidden"></canvas>
@@ -360,70 +371,262 @@
                 </button>
             </div>
 
-            <div class="mt-4 flex flex-wrap justify-center gap-2 text-xs">
-                <span class="text-slate-400 py-1">Códigos precargados:</span>
-                <button onclick="testQR('QR-APOTHEKA-01')" class="bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg font-bold">QR-APOTHEKA-01 (Alergia)</button>
-                <button onclick="testQR('QR-APOTHEKA-02')" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold">QR-APOTHEKA-02 (Válida)</button>
-                <button onclick="testQR('QR-APOTHEKA-03')" class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg font-bold">QR-APOTHEKA-03 (Úlcera)</button>
-            </div>
-
-            <div id="detall-qr" class="hidden mt-6 text-left bg-slate-50 p-5 rounded-2xl border border-slate-200"></div>
+            <div id="detall-qr" class="hidden mt-6 text-left bg-slate-50 p-6 rounded-2xl border border-slate-200"></div>
         </div>
     </main>
 
-    <!-- MODAL ACEPTACIÓN DE INCOMPATIBILIDADES PARA USUARIO NO IDENTIFICADO -->
-    <div id="modal-acceptacio-anonim" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl border-4 border-amber-500">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="text-4xl">⚠️</span>
-                <div>
-                    <span class="bg-amber-100 text-amber-900 text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase">Aviso Previo a la Venta (Sin Perfil)</span>
-                    <h3 class="text-xl font-black text-slate-800 mt-0.5">Incompatibilidades y Precauciones</h3>
+    <!-- MODAL VERIFICACIÓN MAYORÍA DE EDAD (+18) -->
+    <div id="modal-verificacio-edat" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-indigo-500">
+            <div class="text-6xl mb-3">🔞</div>
+            <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 rounded-full uppercase">Control de Seguridad Sanitaria</span>
+            <h3 class="text-2xl font-black text-slate-900 mt-2">¿Eres mayor de 18 años?</h3>
+            <p id="edat-med-nom" class="text-sm font-bold text-slate-700 mt-2"></p>
+            <p class="text-xs text-slate-500 mt-1">Por seguridad sanitaria, la dispensación automática de este medicamento requiere mayoría de edad.</p>
+
+            <div class="grid grid-cols-1 gap-3 mt-6">
+                <button type="button" id="btn-edat-major"
+                        class="w-full bg-teal-600 hover:bg-teal-700 text-white font-black py-4 rounded-2xl text-base shadow-lg transition">
+                    ✅ Sí, tengo 18 años o más
+                </button>
+                <button type="button" id="btn-edat-menor"
+                        class="w-full bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-extrabold py-3.5 rounded-2xl text-sm transition">
+                    🔞 No, soy menor de 18 años
+                </button>
+            </div>
+            <button type="button" onclick="tancarModal('modal-verificacio-edat')" class="mt-3 text-xs font-bold text-slate-400 hover:text-slate-600">
+                Cancelar
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 1: AVISO INMEDIATO AL PULSAR "+ AÑADIR" (SIN PERFIL) -->
+    <div id="modal-aviso-add-anonim" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-amber-500 overflow-hidden">
+            <div class="p-6 pb-4 flex items-center gap-3 border-b border-slate-100 shrink-0">
+                <span class="text-4xl bg-amber-100 w-14 h-14 rounded-2xl flex items-center justify-center shrink-0">⚠️</span>
+                <div class="min-w-0">
+                    <span class="text-xs font-black uppercase text-amber-700">¡Lee esto antes de añadirlo!</span>
+                    <h3 id="add-anon-titol" class="text-xl font-black text-slate-900 leading-tight"></h3>
                 </div>
             </div>
-            <p class="text-xs text-slate-500 mb-3">Al comprar sin perfil registrado, revisa las incompatibilidades o precauciones asociadas a los productos seleccionados:</p>
-            <div id="llista-incompatibilitats-anonim" class="bg-amber-50 border border-amber-200 text-amber-950 p-4 rounded-2xl text-xs space-y-2 max-h-60 overflow-y-auto"></div>
 
-            <label class="mt-4 flex items-start gap-2.5 text-xs font-bold text-slate-700 cursor-pointer bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <input id="chk-acceptar-venda-anonim" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-600 rounded">
-                <span>He revisado las incompatibilidades indicadas y acepto realizar la compra bajo mi responsabilidad.</span>
-            </label>
+            <div class="px-6 py-4 overflow-y-auto space-y-3">
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-sm font-black text-amber-950">🚫 NO lo tomes si tienes alguna de estas condiciones:</div>
+                    <ul id="add-anon-llista" class="space-y-1.5 text-sm font-bold text-red-700 pl-1"></ul>
+                </div>
+                <div id="add-anon-extra"></div>
+            </div>
 
-            <div class="grid grid-cols-2 gap-3 mt-5">
-                <button onclick="tancarModal('modal-acceptacio-anonim')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl text-sm">
-                    Cancelar / Revisar
+            <div class="p-5 pt-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-3 shrink-0">
+                <button type="button" onclick="tancarModal('modal-aviso-add-anonim')"
+                        class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-3.5 rounded-2xl text-sm">
+                    ✕ No añadir
                 </button>
-                <button onclick="continuarDespresAcceptacioAnonim()" class="bg-amber-600 hover:bg-amber-700 text-white font-black py-3 rounded-2xl text-sm shadow">
-                    Aceptar y Continuar →
+                <button type="button" id="btn-confirmar-add-anon"
+                        class="bg-teal-600 hover:bg-teal-700 text-white font-black py-3.5 rounded-2xl text-sm shadow-lg">
+                    ✓ Lo entiendo, añadir
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL ESPERA DE VALIDACIÓN FARMACÉUTICA (MODO GUARDIA) -->
+    <!-- MODAL 2: INCOMPATIBILIDAD EN USUARIO REGISTRADO AL PULSAR "+ AÑADIR" -->
+    <div id="modal-incomp-usuari" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-red-500 overflow-hidden">
+            <div class="p-6 pb-4 flex items-center gap-3 border-b border-slate-100 shrink-0">
+                <span class="text-4xl bg-red-100 w-14 h-14 rounded-2xl flex items-center justify-center shrink-0">🚨</span>
+                <div class="min-w-0">
+                    <span class="text-xs font-black uppercase text-red-600">Alerta en tu Perfil Médico</span>
+                    <h3 id="incomp-user-med" class="text-xl font-black text-slate-900 leading-tight"></h3>
+                </div>
+            </div>
+
+            <div class="p-6 pt-4 overflow-y-auto">
+                <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4 text-sm text-red-950 space-y-1.5">
+                    <p>Este medicamento es <b>incompatible</b> con tu historial:</p>
+                    <div id="incomp-user-motius" class="text-base font-black text-red-700"></div>
+                </div>
+
+                <!-- Paso 1: Pregunta ¿Para quién es? -->
+                <div id="incomp-user-pregunta" class="mt-5">
+                    <p class="text-base font-black text-slate-800 text-center mb-3">¿Para quién estás comprando este medicamento?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" onclick="seleccionarCompraPerMi()"
+                                class="bg-red-600 hover:bg-red-700 text-white font-black py-4 px-4 rounded-2xl text-sm shadow transition flex flex-col items-center">
+                            <span class="text-2xl mb-1">🙋</span>
+                            <span>Es para mí</span>
+                        </button>
+                        <button type="button" onclick="seleccionarCompraPerAltre()"
+                                class="bg-slate-800 hover:bg-slate-900 text-white font-black py-4 px-4 rounded-2xl text-sm shadow transition flex flex-col items-center">
+                            <span class="text-2xl mb-1">👥</span>
+                            <span>Es para otra persona</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="tancarModal('modal-incomp-usuari')" class="mt-3 w-full text-xs font-bold text-slate-400 hover:text-slate-600 py-2">
+                        Cancelar y volver al catálogo
+                    </button>
+                </div>
+
+                <!-- Paso 2A: Bloqueo si es para él mismo -->
+                <div id="incomp-user-bloqueig-mi" class="hidden mt-5 bg-red-100 border-2 border-red-500 rounded-2xl p-5 text-center space-y-3"></div>
+
+                <!-- Paso 2B: Recordatorio si es para otra persona -->
+                <div id="incomp-user-recordatori-altre" class="hidden mt-5 bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 space-y-3">
+                    <div class="text-sm font-black text-amber-950">⚠️ Recuerda avisar a esa persona. NO pueden tomarlo:</div>
+                    <ul id="incomp-user-llista-qui-no" class="space-y-1 text-sm font-bold text-red-700 pl-1"></ul>
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <button type="button" onclick="tancarModal('modal-incomp-usuari')"
+                                class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-xl text-xs">
+                            Cancelar
+                        </button>
+                        <button type="button" id="btn-confirmar-add-tercer"
+                                class="bg-teal-600 hover:bg-teal-700 text-white font-black py-3 rounded-xl text-xs shadow">
+                            ✓ Añadir para otra persona
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: PREGUNTA FINAL ¿QUIERES SABER CÓMO SE TOMA? -->
+    <div id="modal-pregunta-posologia" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-sky-500">
+            <div class="text-6xl mb-3">💊</div>
+            <h3 class="text-2xl font-black text-slate-900">¿Quieres ver cómo se toma?</h3>
+            <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                Te explicamos de forma muy sencilla <b>cuántas pastillas o dosis tomar al día</b> y <b>durante cuántos días</b> para los medicamentos de tu cesta.
+            </p>
+            <div class="space-y-3 mt-6">
+                <button type="button" onclick="obrirGuiaPosologiaSimple()"
+                        class="w-full bg-sky-600 hover:bg-sky-700 text-white font-black py-4 rounded-2xl text-base shadow-lg transition">
+                    📖 Sí, explicármelo fácil
+                </button>
+                <button type="button" onclick="finalitzarIPassarACompra()"
+                        class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold py-3.5 rounded-2xl text-sm transition">
+                    No gracias, pasar a la compra →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PANTALLA SÚPER SIMPLE DE CÓMO SE TOMA CADA MEDICAMENTO -->
+    <div id="modal-guia-posologia" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-sky-500 overflow-hidden">
+            <div class="bg-sky-600 text-white px-6 py-4 flex items-center gap-3 shrink-0">
+                <span class="text-3xl bg-white text-sky-700 w-11 h-11 rounded-2xl flex items-center justify-center shrink-0">📖</span>
+                <div>
+                    <h3 class="text-xl font-black">Cómo tomar tus medicamentos</h3>
+                    <p class="text-xs text-sky-100">Guía rápida y sencilla antes de finalizar tu compra</p>
+                </div>
+            </div>
+
+            <div id="guia-posologia-llista" class="p-6 overflow-y-auto space-y-4">
+                <div class="text-center py-10 text-slate-400 font-bold animate-pulse">Preparando instrucciones sencillas...</div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center gap-3 shrink-0">
+                <button type="button" onclick="tancarModal('modal-guia-posologia')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-3.5 rounded-2xl text-sm">
+                    ← Volver a la cesta
+                </button>
+                <button type="button" onclick="finalitzarIPassarACompra()" class="bg-teal-600 hover:bg-teal-700 text-white font-black px-6 py-3.5 rounded-2xl text-base shadow-lg">
+                    Entendido, finalizar compra →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FICHA FARMACÉUTICA DEL PRODUCTO -->
+    <div id="modal-fitxa-producte" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onclick="if(event.target===this) tancarModal('modal-fitxa-producte')">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-teal-500 overflow-hidden">
+            <div class="bg-teal-700 text-white px-6 py-4 flex justify-between items-center gap-4 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-2xl bg-white text-teal-700 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">🩺</span>
+                    <div class="min-w-0">
+                        <span id="fitxa-categoria" class="text-xs font-black uppercase tracking-wider text-teal-200">Información Farmacéutica</span>
+                        <h3 id="fitxa-titol" class="text-xl font-black truncate">Cargando producto...</h3>
+                    </div>
+                </div>
+                <button onclick="tancarModal('modal-fitxa-producte')" class="bg-teal-800 hover:bg-teal-900 text-white w-9 h-9 rounded-xl font-black text-base shrink-0">✕</button>
+            </div>
+
+            <div id="fitxa-contingut" class="p-6 overflow-y-auto space-y-4 text-base text-slate-700">
+                <div class="text-center py-10 text-slate-400 font-bold">Consultando ficha farmacéutica...</div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                <div>
+                    <span class="text-xs text-slate-500 block">Precio unitario</span>
+                    <span id="fitxa-preu" class="text-2xl font-black text-slate-900">0,00 €</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a id="fitxa-link-prospecte" href="#" target="_blank" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-4 py-3 rounded-xl">
+                        📄 Prospecto Oficial CIMA
+                    </a>
+                    <button id="fitxa-btn-afegir" class="bg-teal-600 hover:bg-teal-700 text-white font-black text-sm px-6 py-3 rounded-xl shadow">
+                        + Añadir a la Cesta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMACIÓN ELIMINAR PERFIL -->
+    <div id="modal-eliminar-perfil" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border-4 border-red-500">
+            <div class="text-center mb-4">
+                <div class="text-5xl mb-2">⚠️</div>
+                <h3 class="text-2xl font-black text-red-600">¿Estás seguro de que quieres eliminar el perfil?</h3>
+                <p class="text-slate-600 text-xs mt-2">
+                    Esta acción es permanente y borrará todo el historial clínico de <b id="eliminar-perfil-nom"></b>.
+                </p>
+            </div>
+
+            <div class="mt-4">
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Confirma tu contraseña *</label>
+                <input id="input-pass-eliminar" type="password" placeholder="Introduce tu contraseña"
+                       class="w-full border-2 border-slate-200 focus:border-red-500 rounded-xl px-4 py-3 text-sm outline-none">
+                <div id="error-eliminar-perfil" class="hidden text-xs font-bold text-red-600 mt-2"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button type="button" onclick="tancarModal('modal-eliminar-perfil')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl text-sm">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmarEliminacioPerfil()" class="bg-red-600 hover:bg-red-700 text-white font-black py-3 rounded-2xl text-sm shadow">
+                    Eliminar Definitivamente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ESPERA DE VALIDACIÓN FARMACÉUTICA EN MOSTRADOR -->
     <div id="modal-espera-guardia" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-amber-500">
             <div class="text-6xl mb-3 animate-pulse">🩺</div>
-            <h3 class="text-2xl font-black text-slate-800">Esperando validación del farmacéutico</h3>
-            <p class="text-slate-500 text-sm mt-2">El modo guardia está activo. Tu pedido está siendo revisado por el profesional antes de dispensar.</p>
+            <h3 class="text-2xl font-black text-slate-800">Consulta enviada al farmacéutico</h3>
+            <p class="text-slate-600 text-sm mt-2 leading-relaxed">Acércate al mostrador. El farmacéutico está revisando tu caso para autorizar la dispensación o recomendarte una alternativa.</p>
             <div class="mt-5 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold py-2.5 px-4 rounded-xl">
-                Pedido #<span id="espera-comanda-id">-</span> · Consultando estado automáticamente...
+                Consulta #<span id="espera-comanda-id">-</span> · Esperando respuesta del mostrador...
             </div>
         </div>
     </div>
 
-    <!-- MODALES EXISTENTES -->
+    <!-- MODALES DE VENTA CRUZADA, BLOQUEO Y ÉXITO -->
     <div id="modal-cross-sell" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border-4 border-teal-500">
             <span class="bg-teal-100 text-teal-800 text-xs font-black px-3 py-1 rounded-full uppercase">Recomendación Farmacéutica</span>
             <img id="cs-img" src="" alt="" class="w-28 h-28 object-contain mx-auto my-4 hidden">
             <div id="cs-fallback-icon" class="text-6xl my-4">🛡️</div>
             <h3 class="text-xl font-black text-slate-800">¿Quieres complementar tu compra?</h3>
-            <p id="cs-nom" class="text-slate-600 mt-2 text-sm font-medium"></p>
+            <p id="cs-nom" class="text-slate-800 mt-2 text-base font-extrabold"></p>
+            <p id="cs-motiu" class="text-teal-700 bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 mt-2 text-xs font-semibold"></p>
             <div id="cs-preu" class="text-3xl font-black text-teal-600 my-3"></div>
             <div class="space-y-2.5 mt-4">
-                <button id="btn-afegir-cs" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-black py-3.5 rounded-2xl">Sí, añadir y dispensar</button>
-                <button onclick="enviarDispensacioOTC(null)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-2xl">No gracias, continuar</button>
+                <button id="btn-afegir-cs" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-black py-3.5 rounded-2xl">Sí, añadir producto recomendado</button>
+                <button onclick="despresDeVendaCreuada(null)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-2xl">No gracias, continuar</button>
             </div>
         </div>
     </div>
@@ -431,8 +634,8 @@
     <div id="modal-bloqueig" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl border-4 border-red-500">
             <div class="text-6xl mb-3">⛔</div>
-            <h3 class="text-2xl font-black text-red-600">Venta Bloqueada por Seguridad</h3>
-            <div id="llista-alertes" class="mt-4 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl text-left text-sm font-semibold space-y-2"></div>
+            <h3 class="text-2xl font-black text-red-600">Atención Farmacéutica Requerida</h3>
+            <div id="llista-alertes" class="mt-4 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl text-left text-sm font-semibold space-y-2 max-h-60 overflow-y-auto"></div>
             <button onclick="tancarModal('modal-bloqueig')" class="mt-6 w-full bg-red-600 text-white font-bold py-3.5 rounded-2xl">Entendido</button>
         </div>
     </div>
@@ -442,7 +645,7 @@
             <div class="text-6xl mb-2">🤖</div>
             <h3 class="text-2xl font-black text-teal-700">¡Medicamentos Dispensados!</h3>
             <p class="text-slate-500 text-sm mb-4">Lotes seleccionados automáticamente por criterio FEFO:</p>
-            <div id="llista-moviments" class="space-y-2 text-left text-sm bg-slate-50 p-4 rounded-2xl border"></div>
+            <div id="llista-moviments" class="space-y-2 text-left text-sm bg-slate-50 p-4 rounded-2xl border max-h-60 overflow-y-auto"></div>
             <button onclick="reiniciarSessio()" class="mt-6 w-full bg-teal-600 text-white font-black py-3.5 rounded-2xl">Finalizar</button>
         </div>
     </div>
@@ -451,22 +654,136 @@
         let catalegOTC = [];
         let cistella = [];
         let categoriaSel = "Todas";
+        let limitProductesVisibles = 36;
         let usuariActiu = null;
+        let vistaActual = 'inici';
+        let vistaRetornAuth = 'inici';
         let modeEdicio = false;
         let seleccionats = { alergies: [], patologies: [], medicacio: [] };
         let timerCerca = null;
-        let vendaAnonimAcceptada = false;
+        let receptaQRActual = null;
+        let cnExtraPendentCompra = null;
+        let alternativesObertes = new Set();
+        let edatVerificadaMajor = false;
+
+        const DICCIONARI_CONTRA_FACIL = {
+            "hipertension": "❤️ Personas con tensión arterial alta (Hipertensión)",
+            "embarazo": "🤰 Mujeres embarazadas",
+            "lactancia": "🤱 Mujeres en periodo de lactancia",
+            "ulcera": "🔥 Personas con úlcera o heridas en el estómago",
+            "gastritis": "🔥 Personas con gastritis o acidez frecuente de estómago",
+            "glaucoma": "👁️ Personas con glaucoma (tensión alta en los ojos)",
+            "arritmia": "💓 Personas con arritmias o problemas de corazón",
+            "insuficiencia_cardiaca": "💓 Personas con insuficiencia cardíaca",
+            "higado": "🧪 Personas con enfermedad del hígado",
+            "hepatica": "🧪 Personas con problemas de hígado",
+            "alcoholismo": "🍷 Personas con consumo habitual de alcohol",
+            "asma": "🌬️ Personas con asma o problemas respiratorios",
+            "insuficiencia_respiratoria": "🌬️ Personas con insuficiencia respiratoria",
+            "renal": "🩺 Personas con problemas de riñón (Insuficiencia renal)",
+            "diabetes": "🩸 Personas con diabetes (azúcar alto)",
+            "tiroides": "🦋 Personas con problemas de tiroides (Hipertiroidismo)",
+            "hipertiroidismo": "🦋 Personas con hipertiroidismo",
+            "epilepsia": "⚡ Personas con epilepsia o convulsiones",
+            "prostata": "🚹 Hombres con problemas de próstata",
+            "osteoporosis": "🦴 Personas con osteoporosis",
+            "colitis": "🚻 Personas con colitis o infección intestinal grave",
+            "obstruccion_intestinal": "🚻 Personas con obstrucción intestinal",
+            "inmunodepresion": "🛡️ Personas con defensas muy bajas (inmunodeprimidas)",
+            "penicilina": "💊 Personas alérgicas a la penicilina",
+            "amoxicilina": "💊 Personas alérgicas a la amoxicilina / penicilina",
+            "ibuprofeno": "💊 Personas alérgicas al ibuprofeno o antiinflamatorios",
+            "aspirina": "💊 Personas alérgicas a la aspirina",
+            "lactosa": "🥛 Personas con intolerancia grave a la lactosa",
+            "gluten": "🌾 Personas celíacas (intolerancia al gluten)",
+            "sintrom": "🩸 Personas que toman anticoagulantes (Sintrom / Warfarina)",
+            "acenocumarol": "🩸 Personas que toman Sintrom (Acenocumarol)",
+            "warfarina": "🩸 Personas que toman Warfarina",
+            "clopidogrel": "🩸 Personas que toman Clopidogrel para la circulación",
+            "enalapril": "❤️ Personas en tratamiento con Enalapril para la tensión",
+            "simvastatina": "🧪 Personas que toman Simvastatina para el colesterol",
+            "atorvastatina": "🧪 Personas que toman Atorvastatina para el colesterol"
+        };
+
+        function traduirContraindicacioFacil(clau) {
+            const norm = clau.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            for (const k in DICCIONARI_CONTRA_FACIL) {
+                if (norm.includes(k)) return DICCIONARI_CONTRA_FACIL[k];
+            }
+            return `⚠️ Personas con: ${clau.trim().toUpperCase()}`;
+        }
 
         function anarA(vista) {
+            vistaActual = vista;
             ['inici', 'login', 'registre', 'otc', 'qr'].forEach(v => {
                 document.getElementById('vista-' + v).classList.add('hidden');
             });
             document.getElementById('vista-' + vista).classList.remove('hidden');
+
+            const portalesWrap = document.getElementById('menu-portals-wrapper');
+            if (portalesWrap) {
+                portalesWrap.classList.toggle('hidden', vista !== 'inici');
+                document.getElementById('dropdown-portals')?.classList.add('hidden');
+                const icon = document.getElementById('icon-chevron-portals');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+
+            if (vista === 'inici') {
+                categoriaSel = "Todas";
+                alternativesObertes.clear();
+                const inpCerca = document.getElementById('cerca-otc');
+                if (inpCerca) inpCerca.value = "";
+                document.getElementById('btn-netejar-cerca')?.classList.add('hidden');
+
+                const inpQr = document.getElementById('input-codi-qr');
+                if (inpQr) inpQr.value = "";
+                const boxQr = document.getElementById('detall-qr');
+                if (boxQr) {
+                    boxQr.innerHTML = "";
+                    boxQr.classList.add('hidden');
+                }
+                receptaQRActual = null;
+            }
+        }
+
+        function toggleMenuPortals(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('dropdown-portals');
+            const icon = document.getElementById('icon-chevron-portals');
+            const obert = !menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', obert);
+            if (icon) icon.style.transform = obert ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('menu-portals-wrapper');
+            const menu = document.getElementById('dropdown-portals');
+            const icon = document.getElementById('icon-chevron-portals');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
+                menu.classList.add('hidden');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        function obrirLoginDesDeVistaActual() {
+            if (vistaActual !== 'login' && vistaActual !== 'registre') {
+                vistaRetornAuth = vistaActual;
+            }
+            anarA('login');
+        }
+
+        function tornarDespresAuth() {
+            const desti = vistaRetornAuth || 'inici';
+            vistaRetornAuth = 'inici';
+            if (desti === 'otc') {
+                obrirCatalegOTC();
+            } else {
+                anarA(desti);
+            }
         }
 
         function tancarModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-        // --- LECTURA ÓPTICA DE IMAGEN QR CON jsQR ---
         function gestionarDropQR(event) {
             event.preventDefault();
             const dz = document.getElementById('dropzone-qr');
@@ -515,66 +832,6 @@
             reader.readAsDataURL(file);
         }
 
-        // --- INCOMPATIBILIDADES ANÓNIMO ---
-        function obtenirIncompatibilitatsAnonimSeleccionades() {
-            const marcades = [...document.querySelectorAll('.anon-contra:checked')].map(el => el.value.toLowerCase());
-            const extraRaw = (document.getElementById('anon-contra-extra')?.value || '').trim().toLowerCase();
-            if (extraRaw) {
-                extraRaw.split(',').map(s => s.trim()).filter(Boolean).forEach(t => marcades.push(t));
-            }
-            return marcades;
-        }
-
-        function actualitzarAvisAnonim() {
-            vendaAnonimAcceptada = false;
-        }
-
-        function iniciarFluxConfirmacioOTC() {
-            if (cistella.length === 0) return;
-
-            if (!usuariActiu && !vendaAnonimAcceptada) {
-                const triades = obtenirIncompatibilitatsAnonimSeleccionades();
-                const avisos = [];
-
-                cistella.forEach(item => {
-                    const contrasItem = (item.contraindicacions || '')
-                        .split(',')
-                        .map(s => s.trim().toLowerCase())
-                        .filter(Boolean);
-
-                    const coincidents = contrasItem.filter(c =>
-                        triades.some(t => c.includes(t) || t.includes(c))
-                    );
-
-                    if (coincidents.length > 0) {
-                        avisos.push(`⛔ <b>${item.nom_oficial}</b>: incompatible con tus indicaciones seleccionadas (<b>${coincidents.join(', ')}</b>).`);
-                    } else if (contrasItem.length > 0) {
-                        avisos.push(`⚠️ <b>${item.nom_oficial}</b>: precaución/contraindicación registrada en ficha (<b>${contrasItem.join(', ')}</b>).`);
-                    } else {
-                        avisos.push(`ℹ️ <b>${item.nom_oficial}</b>: sin contraindicaciones específicas marcadas; verifica prospecto si tienes alergias.`);
-                    }
-                });
-
-                document.getElementById('llista-incompatibilitats-anonim').innerHTML = avisos.map(a => `<div>${a}</div>`).join('');
-                document.getElementById('chk-acceptar-venda-anonim').checked = false;
-                document.getElementById('modal-acceptacio-anonim').classList.remove('hidden');
-                return;
-            }
-
-            comprovarVendaCreuada();
-        }
-
-        function continuarDespresAcceptacioAnonim() {
-            const acceptat = document.getElementById('chk-acceptar-venda-anonim').checked;
-            if (!acceptat) {
-                alert("Debes marcar la casilla de aceptación para continuar con la compra sin perfil.");
-                return;
-            }
-            vendaAnonimAcceptada = true;
-            tancarModal('modal-acceptacio-anonim');
-            comprovarVendaCreuada();
-        }
-
         async function iniciarSessioCredencials() {
             const dni = document.getElementById('login-dni').value.trim();
             const password = document.getElementById('login-pass').value.trim();
@@ -594,7 +851,7 @@
             }
             const u = await res.json();
             actualitzarCapcaleraUsuari(u);
-            anarA('inici');
+            tornarDespresAuth();
         }
 
         function simularLecturaEmpremta() {
@@ -623,7 +880,7 @@
             setTimeout(() => {
                 estat.innerText = "";
                 actualitzarCapcaleraUsuari(u);
-                anarA('inici');
+                tornarDespresAuth();
             }, 500);
         }
 
@@ -633,6 +890,7 @@
             document.getElementById('form-perfil-titol').innerText = "Registro de Usuario APOTHEKA";
             document.getElementById('btn-form-tornar').onclick = () => anarA('login');
             document.getElementById('btn-guardar-perfil').innerText = "Finalizar Registro y Acceder →";
+            document.getElementById('zona-eliminar-perfil').classList.add('hidden');
 
             const inpDni = document.getElementById('reg-dni');
             inpDni.value = "";
@@ -658,8 +916,9 @@
             modeEdicio = true;
             document.getElementById('form-perfil-badge').innerText = "Edición de Perfil Clínico";
             document.getElementById('form-perfil-titol').innerText = `Modificar Perfil · ${usuariActiu.nom_complet}`;
-            document.getElementById('btn-form-tornar').onclick = () => anarA('inici');
+            document.getElementById('btn-form-tornar').onclick = () => tornarDespresAuth();
             document.getElementById('btn-guardar-perfil').innerText = "Guardar Cambios en mi Perfil ✓";
+            document.getElementById('zona-eliminar-perfil').classList.remove('hidden');
 
             const inpDni = document.getElementById('reg-dni');
             inpDni.value = usuariActiu.dni_nie;
@@ -687,6 +946,49 @@
                 renderTags(tipus);
             });
             anarA('registre');
+        }
+
+        function obrirModalEliminarPerfil() {
+            if (!usuariActiu) return;
+            document.getElementById('eliminar-perfil-nom').innerText = `${usuariActiu.nom_complet} (${usuariActiu.dni_nie})`;
+            document.getElementById('input-pass-eliminar').value = "";
+            const errBox = document.getElementById('error-eliminar-perfil');
+            errBox.classList.add('hidden');
+            errBox.innerText = "";
+            document.getElementById('modal-eliminar-perfil').classList.remove('hidden');
+        }
+
+        async function confirmarEliminacioPerfil() {
+            if (!usuariActiu) return;
+            const pass = document.getElementById('input-pass-eliminar').value.trim();
+            const errBox = document.getElementById('error-eliminar-perfil');
+
+            if (!pass) {
+                errBox.innerText = "Debes introducir tu contraseña para confirmar.";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            const res = await fetch(`/api/usuaris/${encodeURIComponent(usuariActiu.dni_nie)}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pass })
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                errBox.innerText = err.detail || "No se pudo eliminar el perfil.";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            if (localStorage.getItem('apotheka_last_fp') === `FP-${usuariActiu.dni_nie}`) {
+                localStorage.removeItem('apotheka_last_fp');
+            }
+
+            tancarModal('modal-eliminar-perfil');
+            alert("Tu perfil ha sido eliminado correctamente.");
+            tancarSessio();
         }
 
         function filtrarSuggeriments(tipus) {
@@ -801,7 +1103,7 @@
                 const u = await res.json();
                 if (u.empremta_token) localStorage.setItem('apotheka_last_fp', u.empremta_token);
                 actualitzarCapcaleraUsuari(u);
-                anarA('inici');
+                tornarDespresAuth();
             } else {
                 if (!nom) {
                     alert("El nombre completo es obligatorio.");
@@ -828,48 +1130,58 @@
                 const u = await res.json();
                 if (u.empremta_token) localStorage.setItem('apotheka_last_fp', u.empremta_token);
                 actualitzarCapcaleraUsuari(u);
-                anarA('inici');
+                tornarDespresAuth();
             }
         }
 
         function actualitzarCapcaleraUsuari(u) {
             usuariActiu = u;
-            vendaAnonimAcceptada = false;
             document.getElementById('header-nom').innerText = `${u.nom_complet} (${u.dni_nie})`;
             document.getElementById('header-info').innerText = `Alergias: ${u.alergies || 'ninguna'} · Patologías: ${u.patologies || 'ninguna'}`;
             document.getElementById('btn-header-perfil').classList.remove('hidden');
             document.getElementById('btn-header-auth').innerText = "Cambiar Usuario";
             document.getElementById('btn-header-logout').classList.remove('hidden');
             document.getElementById('subtitol-inici').classList.add('hidden');
-            const boxAnon = document.getElementById('box-anonim-incompatibilitats');
-            if (boxAnon) boxAnon.classList.add('hidden');
         }
 
         function tancarSessio() {
             usuariActiu = null;
-            vendaAnonimAcceptada = false;
+            vistaRetornAuth = 'inici';
+            edatVerificadaMajor = false;
+            buidarCistella();
+
             document.getElementById('header-nom').innerText = "Usuario No Identificado";
             document.getElementById('header-info').innerText = "Inicia sesión o regístrate por seguridad clínica";
             document.getElementById('btn-header-perfil').classList.add('hidden');
             document.getElementById('btn-header-auth').innerText = "Iniciar Sesión";
             document.getElementById('btn-header-logout').classList.add('hidden');
             document.getElementById('subtitol-inici').classList.remove('hidden');
-            const boxAnon = document.getElementById('box-anonim-incompatibilitats');
-            if (boxAnon) boxAnon.classList.remove('hidden');
             anarA('inici');
         }
 
         async function obrirCatalegOTC() {
-            const query = usuariActiu ? `?dni_nie=${encodeURIComponent(usuariActiu.dni_nie)}` : '';
-            const res = await fetch(`/api/medicaments/otc${query}`);
-            catalegOTC = await res.json();
-            const boxAnon = document.getElementById('box-anonim-incompatibilitats');
-            if (boxAnon) {
-                boxAnon.classList.toggle('hidden', Boolean(usuariActiu));
+            try {
+                limitProductesVisibles = 36;
+                const query = usuariActiu ? `?dni_nie=${encodeURIComponent(usuariActiu.dni_nie)}` : '';
+                const res = await fetch(`/api/medicaments/otc${query}`);
+                if (!res.ok) {
+                    alert("Error cargando el catálogo de medicamentos.");
+                    return;
+                }
+                catalegOTC = await res.json();
+
+                const inpCerca = document.getElementById('cerca-otc');
+                if (inpCerca) {
+                    document.getElementById('btn-netejar-cerca')?.classList.toggle('hidden', inpCerca.value.length === 0);
+                }
+
+                pintarCategories();
+                pintarProductes();
+                anarA('otc');
+            } catch (err) {
+                console.error("Error abriendo catálogo OTC:", err);
+                alert("No se pudo abrir el catálogo.");
             }
-            pintarCategories();
-            pintarProductes();
-            anarA('otc');
         }
 
         async function refrescarEstocOTCEnSegonPla() {
@@ -894,18 +1206,84 @@
             `).join('');
         }
 
-        function filtrarCat(cat) { categoriaSel = cat; pintarCategories(); pintarProductes(); }
+        function filtrarCat(cat) {
+            categoriaSel = cat;
+            limitProductesVisibles = 36;
+            alternativesObertes.clear();
+            pintarCategories();
+            pintarProductes();
+        }
+
+        function carregarMesProductes() {
+            limitProductesVisibles += 36;
+            pintarProductes();
+        }
+
+        function gestionarInputCercaOTC() {
+            const val = document.getElementById('cerca-otc').value;
+            const btnNetejar = document.getElementById('btn-netejar-cerca');
+            if (btnNetejar) {
+                btnNetejar.classList.toggle('hidden', val.length === 0);
+            }
+            limitProductesVisibles = 36;
+            pintarProductes();
+        }
+
+        function netejarCercaOTC() {
+            const input = document.getElementById('cerca-otc');
+            input.value = "";
+            document.getElementById('btn-netejar-cerca').classList.add('hidden');
+            limitProductesVisibles = 36;
+            pintarProductes();
+            input.focus();
+        }
+
+        function toggleAlternativesTargeta(cn, event) {
+            event.stopPropagation();
+            const box = document.getElementById('alt-list-' + cn);
+            const arrow = document.getElementById('alt-arrow-' + cn);
+            if (!box) return;
+            const obert = !box.classList.contains('hidden');
+            box.classList.toggle('hidden', obert);
+            if (obert) {
+                alternativesObertes.delete(cn);
+            } else {
+                alternativesObertes.add(cn);
+            }
+            if (arrow) arrow.style.transform = obert ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function obtenirIconaProducte(m) {
+            const text = `${m.nom_oficial || ''} ${m.principi_actiu || ''}`.toLowerCase();
+            if (m.categoria !== 'Parafarmacia') return '💊';
+            if (/(comp|caps|pastil|melatonina|vitamina|supradyn|multicentrum|aquilea|caramelo|juanola|sobre|magnesio|colageno|epaplus)/.test(text)) return '💊';
+            if (/(frasco|lactoflora|gotas|colirio|systane|suero|monodosis|spray|rhinomer|agua de mar|colutorio|bexident|solucion|jarabe)/.test(text)) return '💧';
+            if (/(solar|fotoprotector|spf|fusion water|sun)/.test(text)) return '☀️';
+            if (/(tiritas|aposito|compeed|ampolla|cristalmina|clorhexidina|betadine|herida|hidroalcoholico)/.test(text)) return '🩹';
+            if (/(dental|encias|dientes|pasta|cepillo)/.test(text)) return '🪥';
+            if (/(almiron|blevit|leche|papilla|infantil|bebe)/.test(text)) return '🍼';
+            return '🧴';
+        }
 
         function pintarProductes() {
-            const q = document.getElementById('cerca-otc').value.toLowerCase();
+            const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const q = norm(document.getElementById('cerca-otc').value.trim());
+
             const llista = catalegOTC.filter(m => {
                 const okCat = categoriaSel === "Todas" || m.categoria === categoriaSel;
-                const okText = m.nom_oficial.toLowerCase().includes(q) || m.principi_actiu.toLowerCase().includes(q);
-                return okCat && okText;
+                if (!okCat) return false;
+                if (!q) return true;
+
+                const campCerca = norm(`${m.nom_oficial} ${m.principi_actiu} ${m.cn} ${m.indicacions_cerca || ''}`);
+                const paraules = q.split(/\s+/).filter(Boolean);
+                return paraules.every(p => campCerca.includes(p));
             });
 
-            document.getElementById('graella-otc').innerHTML = llista.map(m => `
-                <div class="bg-white p-5 rounded-3xl shadow border border-slate-100 flex flex-col justify-between ${m.estoc_total <= 0 ? 'opacity-70' : ''}">
+            const visibles = llista.slice(0, limitProductesVisibles);
+            const restants = llista.length - visibles.length;
+
+            let html = visibles.map(m => `
+                <div onclick="obrirFitxaProducte('${m.cn}')" class="cursor-pointer bg-white p-5 rounded-3xl shadow border-2 border-transparent hover:border-teal-400 flex flex-col justify-between transition ${m.estoc_total <= 0 ? 'opacity-70' : ''}">
                     <div>
                         <div class="flex justify-between items-center mb-3">
                             <span class="text-xs font-bold bg-teal-50 text-teal-700 px-2.5 py-1 rounded-lg">${m.categoria}</span>
@@ -913,43 +1291,250 @@
                         </div>
                         ${m.url_foto 
                             ? `<img src="${m.url_foto}" alt="${m.nom_oficial}" class="h-28 w-full object-contain mb-3 rounded-xl bg-slate-50 p-2">`
-                            : `<div class="h-28 flex items-center justify-center text-5xl bg-slate-50 rounded-xl mb-3">💊</div>`
+                            : `<div class="h-28 flex items-center justify-center text-5xl bg-slate-50 rounded-xl mb-3">${obtenirIconaProducte(m)}</div>`
                         }
                         <h4 class="font-extrabold text-sm text-slate-800 line-clamp-2">${m.nom_oficial}</h4>
-                        <p class="text-xs text-slate-500 mt-1">${m.principi_actiu}</p>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-1">${m.principi_actiu}</p>
+                        <div class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 bg-teal-50/80 px-2 py-0.5 rounded-md">
+                            ℹ️ Toca para ver indicaciones y uso
+                        </div>
 
+                        <!-- BOTÓN DESPLEGABLE DE ALTERNATIVAS SIMILARES -->
                         ${m.similars && m.similars.length > 0 ? `
-                            <div class="mt-3 pt-2 border-t border-dashed border-slate-200">
-                                <span class="text-[11px] font-bold text-slate-400 uppercase block mb-1">Alternativas similares:</span>
-                                <div class="flex flex-wrap gap-1">
+                            <div class="mt-3 pt-2 border-t border-dashed border-slate-200" onclick="event.stopPropagation()">
+                                <button type="button" onclick="toggleAlternativesTargeta('${m.cn}', event)"
+                                        class="w-full flex items-center justify-between text-xs font-bold text-slate-700 bg-slate-100 hover:bg-teal-50 hover:text-teal-800 px-3 py-2 rounded-xl transition">
+                                    <span>🔄 Alternativas similares (${m.similars.length})</span>
+                                    <span id="alt-arrow-${m.cn}" class="transition-transform duration-200" style="transform: ${alternativesObertes.has(m.cn) ? 'rotate(180deg)' : 'rotate(0deg)'}">▾</span>
+                                </button>
+                                <div id="alt-list-${m.cn}" class="${alternativesObertes.has(m.cn) ? '' : 'hidden'} mt-1.5 space-y-1 bg-slate-50 p-2 rounded-xl border border-slate-200">
                                     ${m.similars.map(s => `
-                                        <button onclick="afegirCistella('${s.cn}')" class="text-[11px] bg-slate-100 hover:bg-teal-50 text-slate-700 px-2 py-1 rounded-lg truncate max-w-full">
-                                            + ${s.nom_oficial.split(' ')[0]} (${s.preu.toFixed(2)}€)
+                                        <button type="button" onclick="intentarAfegirCistella('${s.cn}')"
+                                                class="w-full text-left text-xs bg-white hover:bg-teal-50 text-slate-800 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-100 flex justify-between items-center gap-2">
+                                            <span class="truncate">+ ${s.nom_oficial}</span>
+                                            <span class="font-black text-teal-700 shrink-0">${s.preu.toFixed(2)} €</span>
                                         </button>
                                     `).join('')}
                                 </div>
                             </div>
                         ` : ''}
                     </div>
-                    <div class="mt-4 pt-3 border-t flex justify-between items-center">
+                    <div class="mt-4 pt-3 border-t flex justify-between items-center" onclick="event.stopPropagation()">
                         <span class="text-xl font-black text-slate-900">${m.preu.toFixed(2)} €</span>
                         ${m.estoc_total > 0
-                            ? `<button onclick="afegirCistella('${m.cn}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded-xl text-sm">+ Añadir</button>`
+                            ? `<button onclick="intentarAfegirCistella('${m.cn}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded-xl text-sm">+ Añadir</button>`
                             : `<button disabled class="bg-red-100 text-red-700 border border-red-200 font-bold px-4 py-2 rounded-xl text-sm cursor-not-allowed">Agotado (Sin stock)</button>`
                         }
                     </div>
                 </div>
             `).join('');
+
+            if (restants > 0) {
+                html += `
+                    <div class="col-span-full text-center py-4">
+                        <button onclick="carregarMesProductes()" class="bg-white hover:bg-teal-50 text-teal-800 border-2 border-teal-200 font-extrabold px-6 py-3 rounded-2xl text-sm shadow-sm transition">
+                            Mostrar más productos (${restants} disponibles en esta categoría) ↓
+                        </button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('graella-otc').innerHTML = html;
         }
 
-        function afegirCistella(cn) {
+        // ENVIAR CONSULTA / INCIDENCIA AL MOSTRADOR DE FARMACIA
+        async function enviarIncidenciaAFarmaceutic(motiu, itemsList, tipusVenda = "Sin Receta (OTC)", codiQr = null) {
+            try {
+                const res = await fetch('/api/solicitar-revisio-farmaceutic', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dni_nie: usuariActiu ? usuariActiu.dni_nie : null,
+                        pacient_nom: usuariActiu ? usuariActiu.nom_complet : null,
+                        motiu_bloqueig: motiu,
+                        items: itemsList,
+                        tipus_venda: tipusVenda,
+                        codi_qr: codiQr
+                    })
+                });
+                if (!res.ok) {
+                    alert("No se pudo enviar la solicitud al mostrador.");
+                    return;
+                }
+                const data = await res.json();
+                tancarModal('modal-incomp-usuari');
+                tancarModal('modal-verificacio-edat');
+                tancarModal('modal-bloqueig');
+                esperarResolucioComanda(data.comanda_cua_id);
+            } catch (err) {
+                console.error("Error enviando incidencia:", err);
+            }
+        }
+
+        // VALIDACIÓN INMEDIATA AL PULSAR "+ AÑADIR"
+        function intentarAfegirCistella(cn) {
             const med = catalegOTC.find(m => m.cn === cn);
             if (!med) return;
             if (!med.estoc_total || med.estoc_total <= 0) {
                 mostrarBloqueig([`No se puede realizar la venta de '${med.nom_oficial}': stock agotado (0 unidades).`]);
                 return;
             }
-            vendaAnonimAcceptada = false;
+
+            const existent = cistella.find(i => i.cn === cn);
+            if (existent) {
+                afegirCistellaDirecte(cn, existent.es_per_tercer);
+                return;
+            }
+
+            // 1. Control de mayoría de edad (+18)
+            if (med.requereix_majoria_edat) {
+                if (usuariActiu && usuariActiu.edat < 18) {
+                    mostrarBloqueigMenorEdat(med);
+                    return;
+                }
+                if (!usuariActiu && !edatVerificadaMajor) {
+                    document.getElementById('edat-med-nom').innerText = med.nom_oficial;
+                    document.getElementById('btn-edat-major').onclick = () => {
+                        edatVerificadaMajor = true;
+                        tancarModal('modal-verificacio-edat');
+                        intentarAfegirCistella(cn);
+                    };
+                    document.getElementById('btn-edat-menor').onclick = () => {
+                        tancarModal('modal-verificacio-edat');
+                        mostrarBloqueigMenorEdat(med);
+                    };
+                    document.getElementById('modal-verificacio-edat').classList.remove('hidden');
+                    return;
+                }
+            }
+
+            const contras = (med.contraindicacions || "")
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            // CASO A: USUARIO NO IDENTIFICADO
+            if (!usuariActiu) {
+                document.getElementById('add-anon-titol').innerText = med.nom_oficial;
+
+                if (contras.length > 0) {
+                    document.getElementById('add-anon-llista').innerHTML = contras.map(c => `
+                        <li>${traduirContraindicacioFacil(c)}</li>
+                    `).join('');
+                } else {
+                    document.getElementById('add-anon-llista').innerHTML = `
+                        <li>⚠️ Personas con alergia o intolerancia a alguno de sus componentes (${med.principi_actiu})</li>
+                        <li>🤰 Mujeres embarazadas o en lactancia sin consulta previa</li>
+                    `;
+                }
+
+                document.getElementById('add-anon-extra').innerHTML = `
+                    <div class="mt-2 bg-sky-100 border-2 border-sky-400 rounded-xl p-3.5 text-sky-950 flex items-start gap-2.5 shadow-sm">
+                        <span class="text-2xl leading-none">🩺</span>
+                        <div class="text-sm font-extrabold leading-snug">
+                            ¿Tienes alguna de estas condiciones? Consulta con el farmacéutico presente para buscar alternativas seguras.
+                        </div>
+                    </div>
+                    <div class="mt-2.5 text-xs font-semibold text-slate-600 text-center">
+                        Si no tienes ninguna de estas condiciones, pulsa confirmar para añadirlo a tu cesta.
+                    </div>
+                `;
+
+                document.getElementById('btn-confirmar-add-anon').onclick = () => {
+                    tancarModal('modal-aviso-add-anonim');
+                    afegirCistellaDirecte(cn, false);
+                };
+                document.getElementById('modal-aviso-add-anonim').classList.remove('hidden');
+                return;
+            }
+
+            // CASO B: USUARIO REGISTRADO
+            const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const historial = norm(`${usuariActiu.alergies},${usuariActiu.patologies},${usuariActiu.medicacio_habitual}`);
+            const xocs = contras.filter(c => historial.includes(norm(c)));
+
+            if (xocs.length > 0) {
+                const motiusText = xocs.map(x => traduirContraindicacioFacil(x)).join(" · ");
+                document.getElementById('incomp-user-med').innerText = med.nom_oficial;
+                document.getElementById('incomp-user-motius').innerText = motiusText;
+
+                document.getElementById('incomp-user-pregunta').classList.remove('hidden');
+                document.getElementById('incomp-user-bloqueig-mi').classList.add('hidden');
+                document.getElementById('incomp-user-recordatori-altre').classList.add('hidden');
+
+                window.incidenciaActualPendent = {
+                    motiu: `Incompatibilidad clínica (${xocs.join(', ').toUpperCase()}) con ${med.nom_oficial}`,
+                    items: [{ cn: med.cn, quantitat: 1 }]
+                };
+
+                document.getElementById('incomp-user-llista-qui-no').innerHTML = contras.map(c => `
+                    <li>${traduirContraindicacioFacil(c)}</li>
+                `).join('');
+
+                document.getElementById('btn-confirmar-add-tercer').onclick = () => {
+                    tancarModal('modal-incomp-usuari');
+                    afegirCistellaDirecte(cn, true);
+                };
+
+                document.getElementById('modal-incomp-usuari').classList.remove('hidden');
+                return;
+            }
+
+            afegirCistellaDirecte(cn, false);
+        }
+
+        function mostrarBloqueigMenorEdat(med) {
+            const box = document.getElementById('llista-alertes');
+            box.innerHTML = `
+                <div>🔞 <b>Venta restringida a mayores de 18 años:</b> '${med.nom_oficial}' no puede dispensarse automáticamente a menores de edad.</div>
+                <div class="pt-2">🩺 Por favor, acude al mostrador o avisa al farmacéutico para que valore tu caso.</div>
+                <div class="pt-3 mt-2 border-t border-red-200">
+                    <button type="button" onclick="enviarIncidenciaAFarmaceutic('Menor de edad (+18) intentando adquirir ${med.nom_oficial.replace(/'/g, '')}', [{cn: '${med.cn}', quantitat: 1}])"
+                            class="w-full bg-amber-600 hover:bg-amber-700 text-white font-black py-3 px-4 rounded-xl text-xs shadow transition">
+                        🛎️ Avisar al farmacéutico en mostrador
+                    </button>
+                </div>
+            `;
+            document.getElementById('modal-bloqueig').classList.remove('hidden');
+        }
+
+        function seleccionarCompraPerMi() {
+            document.getElementById('incomp-user-pregunta').classList.add('hidden');
+            const boxMi = document.getElementById('incomp-user-bloqueig-mi');
+            boxMi.innerHTML = `
+                <div class="text-4xl">⛔</div>
+                <h4 class="text-lg font-black text-red-800">Venta Bloqueada por tu Seguridad</h4>
+                <p class="text-sm font-bold text-red-950 leading-relaxed">
+                    Por favor, consulta con el <b>farmacéutico presente en la farmacia</b> para que te aconseje una alternativa segura para ti.
+                </p>
+                <div class="space-y-2 pt-2">
+                    <button type="button" onclick="enviarIncidenciaAFarmaceutic(window.incidenciaActualPendent.motiu, window.incidenciaActualPendent.items)"
+                            class="w-full bg-amber-600 hover:bg-amber-700 text-white font-black py-3 rounded-xl text-xs shadow">
+                        🛎️ Enviar consulta al farmacéutico en mostrador
+                    </button>
+                    <button type="button" onclick="tancarModal('modal-incomp-usuari')"
+                            class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs">
+                        Entendido, volver al catálogo
+                    </button>
+                </div>
+            `;
+            boxMi.classList.remove('hidden');
+        }
+
+        function seleccionarCompraPerAltre() {
+            document.getElementById('incomp-user-pregunta').classList.add('hidden');
+            document.getElementById('incomp-user-recordatori-altre').classList.remove('hidden');
+        }
+
+        function afegirCistellaDirecte(cn, esPerTercer = false) {
+            const med = catalegOTC.find(m => m.cn === cn);
+            if (!med) return;
+
+            if (cnsSuggeritsPendents.has(cn)) {
+                vendaCreuadaAfegida = true;
+                cnsSuggeritsPendents.delete(cn);
+            }
+
             const item = cistella.find(i => i.cn === cn);
             if (item) {
                 if (item.quantitat >= med.estoc_total) {
@@ -962,44 +1547,132 @@
                 }
                 item.quantitat++;
             } else {
-                cistella.push({ ...med, quantitat: 1 });
+                cistella.push({ ...med, quantitat: 1, es_per_tercer: esPerTercer });
             }
+            actualitzarCistella();
+        }
+
+        function eliminarDeCistella(cn) {
+            cistella = cistella.filter(i => i.cn !== cn);
             actualitzarCistella();
         }
 
         function buidarCistella() {
             cistella = [];
-            vendaAnonimAcceptada = false;
+            cnExtraPendentCompra = null;
+            vendaCreuadaAfegida = false;
+            cnsSuggeritsPendents.clear();
             actualitzarCistella();
         }
 
+        let vendaCreuadaAfegida = false;
+
         function actualitzarCistella() {
             const cont = document.getElementById('llista-cistella');
+            const sugCont = document.getElementById('suggeriments-cistella');
             const btn = document.getElementById('btn-confirmar-otc');
+
             if (cistella.length === 0) {
                 cont.innerHTML = `<p class="text-center text-slate-400 text-sm mt-10">La cesta está vacía</p>`;
+                if (sugCont) sugCont.innerHTML = "";
                 document.getElementById('total-cistella').innerText = "0,00 €";
                 btn.disabled = true;
+                vendaCreuadaAfegida = false;
                 return;
             }
+
             let total = 0;
             cont.innerHTML = cistella.map(i => {
                 total += i.preu * i.quantitat;
                 return `
-                    <div class="bg-slate-50 p-3 rounded-xl border flex justify-between items-center">
-                        <div class="pr-2">
-                            <div class="font-bold text-xs text-slate-800 line-clamp-1">${i.nom_oficial}</div>
-                            <div class="text-xs text-slate-500">${i.quantitat} x ${i.preu.toFixed(2)} €</div>
+                    <div class="bg-slate-50 p-3 rounded-xl border flex justify-between items-center gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-xs text-slate-800 truncate">${i.nom_oficial}</div>
+                            <div class="text-xs text-slate-500">
+                                ${i.quantitat} x ${i.preu.toFixed(2)} €
+                                ${i.es_per_tercer ? `<span class="ml-1 bg-amber-100 text-amber-900 text-[10px] font-bold px-1.5 py-0.5 rounded">Para otra persona</span>` : ''}
+                            </div>
                         </div>
-                        <span class="font-black text-sm">${(i.preu * i.quantitat).toFixed(2)} €</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-black text-sm whitespace-nowrap">${(i.preu * i.quantitat).toFixed(2)} €</span>
+                            <button type="button" onclick="eliminarDeCistella('${i.cn}')" title="Eliminar producto"
+                                    class="w-6 h-6 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs flex items-center justify-center transition">
+                                ✕
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
+
+            if (sugCont) {
+                let recUnica = null;
+                for (const item of cistella) {
+                    const rc = item.recomanacio_creuada;
+                    if (rc && !cistella.some(c => c.cn === rc.cn)) {
+                        recUnica = rc;
+                        break;
+                    }
+                }
+
+                if (recUnica) {
+                    sugCont.innerHTML = `
+                        <div class="bg-gradient-to-r from-amber-50 to-teal-50 border-2 border-amber-400 rounded-2xl p-2.5 shadow-sm">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] font-black uppercase tracking-wide text-amber-900">
+                                    ✨ Completa tu tratamiento
+                                </span>
+                                <span class="bg-amber-400 text-amber-950 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase">
+                                    Recomendado
+                                </span>
+                            </div>
+                            <div onclick="afegirSuggerenciaCistella('${recUnica.cn}')"
+                                 class="cursor-pointer bg-white hover:bg-teal-50 border border-teal-200 hover:border-teal-500 rounded-xl p-2 flex items-center gap-2.5 transition group">
+                                ${recUnica.url_foto
+                                    ? `<img src="${recUnica.url_foto}" alt="${recUnica.nom_oficial}" class="w-10 h-10 object-contain bg-slate-50 rounded-lg p-1 border shrink-0">`
+                                    : `<div class="w-10 h-10 flex items-center justify-center text-xl bg-teal-50 rounded-lg border border-teal-100 shrink-0">${obtenirIconaProducte(recUnica)}</div>`
+                                }
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-black text-[11px] text-slate-900 leading-tight line-clamp-1 group-hover:text-teal-800">
+                                        ${recUnica.nom_oficial}
+                                    </div>
+                                    <div class="text-[10px] font-semibold text-teal-700 leading-tight line-clamp-1 mt-0.5">
+                                        ${recUnica.motiu || 'Complemento recomendado'}
+                                    </div>
+                                    <div class="mt-1 flex items-center justify-between">
+                                        <span class="text-xs font-black text-slate-900">+ ${recUnica.preu.toFixed(2).replace('.', ',')} €</span>
+                                        <span class="bg-teal-600 group-hover:bg-teal-700 text-white text-[10px] font-black px-2 py-0.5 rounded-md">
+                                            + Añadir
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    sugCont.innerHTML = "";
+                }
+            }
+
             document.getElementById('total-cistella').innerText = total.toFixed(2).replace('.', ',') + " €";
             btn.disabled = false;
         }
 
+        let cnsSuggeritsPendents = new Set();
+
+        function afegirSuggerenciaCistella(cn) {
+            cnsSuggeritsPendents.add(cn);
+            intentarAfegirCistella(cn);
+        }
+
+        function iniciarConfirmacioComanda() {
+            if (cistella.length === 0) return;
+            cnExtraPendentCompra = null;
+            document.getElementById('modal-pregunta-posologia').classList.remove('hidden');
+        }
+
         function comprovarVendaCreuada() {
+            if (cistella.length === 0) return;
+            cnExtraPendentCompra = null;
             let rec = null;
             for (const item of cistella) {
                 if (item.recomanacio_creuada && !cistella.some(c => c.cn === item.recomanacio_creuada.cn)) {
@@ -1007,31 +1680,161 @@
                     break;
                 }
             }
-            if (!rec) {
-                for (const item of cistella) {
-                    const similarSegur = (item.similars || []).find(s => !cistella.some(c => c.cn === s.cn));
-                    if (similarSegur) {
-                        rec = similarSegur;
-                        break;
-                    }
-                }
-            }
 
             if (rec) {
                 document.getElementById('cs-nom').innerText = rec.nom_oficial;
-                document.getElementById('cs-preu').innerText = `+ ${rec.preu.toFixed(2)} €`;
+                document.getElementById('cs-motiu').innerText = rec.motiu || "Complemento farmacéutico recomendado para tu tratamiento.";
+                document.getElementById('cs-preu').innerText = `+ ${rec.preu.toFixed(2).replace('.', ',')} €`;
                 if (rec.url_foto) {
                     document.getElementById('cs-img').src = rec.url_foto;
                     document.getElementById('cs-img').classList.remove('hidden');
                     document.getElementById('cs-fallback-icon').classList.add('hidden');
                 } else {
                     document.getElementById('cs-img').classList.add('hidden');
-                    document.getElementById('cs-fallback-icon').classList.remove('hidden');
+                    const iconEl = document.getElementById('cs-fallback-icon');
+                    iconEl.innerText = obtenirIconaProducte(rec);
+                    iconEl.classList.remove('hidden');
                 }
-                document.getElementById('btn-afegir-cs').onclick = () => enviarDispensacioOTC(rec.cn);
+                document.getElementById('btn-afegir-cs').onclick = () => despresDeVendaCreuada(rec.cn);
                 document.getElementById('modal-cross-sell').classList.remove('hidden');
             } else {
-                enviarDispensacioOTC(null);
+                despresDeVendaCreuada(null);
+            }
+        }
+
+        function despresDeVendaCreuada(cnExtra) {
+            tancarModal('modal-cross-sell');
+            cnExtraPendentCompra = cnExtra;
+            document.getElementById('modal-pregunta-posologia').classList.remove('hidden');
+        }
+
+        async function obrirGuiaPosologiaSimple() {
+            tancarModal('modal-pregunta-posologia');
+            const modal = document.getElementById('modal-guia-posologia');
+            const cont = document.getElementById('guia-posologia-llista');
+            modal.classList.remove('hidden');
+            cont.innerHTML = `<div class="text-center py-10 text-slate-400 font-bold animate-pulse">Preparando instrucciones sencillas...</div>`;
+
+            const cnsUnics = [...new Set([
+                ...cistella.map(i => i.cn),
+                ...(cnExtraPendentCompra ? [cnExtraPendentCompra] : [])
+            ])];
+
+            const fitxes = await Promise.all(cnsUnics.map(async cn => {
+                try {
+                    const r = await fetch(`/api/medicaments/${encodeURIComponent(cn)}/fitxa`);
+                    if (r.ok) return await r.json();
+                } catch (_) {}
+                return catalegOTC.find(m => m.cn === cn) || { nom_oficial: cn, com_prendre: "Sigue las indicaciones del envase." };
+            }));
+
+            cont.innerHTML = fitxes.map(f => `
+                <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-5 space-y-2.5">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">${obtenirIconaProducte(f)}</span>
+                        <div>
+                            <h4 class="font-black text-base text-slate-900">${f.nom_oficial}</h4>
+                            <span class="text-xs font-bold text-sky-800">${f.principi_actiu || ''}</span>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-sky-200 rounded-xl p-4 text-base font-bold text-slate-800 leading-relaxed">
+                        🕒 ${f.com_prendre || "Consulta la dosis recomendada en el envase o pregunta al farmacéutico."}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function finalitzarIPassarACompra() {
+            tancarModal('modal-pregunta-posologia');
+            tancarModal('modal-guia-posologia');
+            enviarDispensacioOTC(cnExtraPendentCompra);
+        }
+
+        async function obrirFitxaProducte(cn) {
+            const modal = document.getElementById('modal-fitxa-producte');
+            const cont = document.getElementById('fitxa-contingut');
+            const linkProsp = document.getElementById('fitxa-link-prospecte');
+            const btnAfegir = document.getElementById('fitxa-btn-afegir');
+
+            modal.classList.remove('hidden');
+            linkProsp.classList.add('hidden');
+            btnAfegir.classList.toggle('hidden', vistaActual === 'qr');
+            cont.innerHTML = `<div class="text-center py-12 text-slate-400 font-bold animate-pulse">Consultando ficha farmacéutica...</div>`;
+
+            const medLocal = catalegOTC.find(m => m.cn === cn);
+            if (medLocal) {
+                document.getElementById('fitxa-titol').innerText = medLocal.nom_oficial;
+                document.getElementById('fitxa-categoria').innerText = `${medLocal.categoria} · CN ${medLocal.cn}`;
+                document.getElementById('fitxa-preu').innerText = `${medLocal.preu.toFixed(2).replace('.', ',')} €`;
+                btnAfegir.disabled = medLocal.estoc_total <= 0;
+                btnAfegir.innerText = medLocal.estoc_total > 0 ? "+ Añadir a la Cesta" : "Agotado (Sin stock)";
+                btnAfegir.onclick = () => {
+                    tancarModal('modal-fitxa-producte');
+                    intentarAfegirCistella(medLocal.cn);
+                };
+            }
+
+            try {
+                const res = await fetch(`/api/medicaments/${encodeURIComponent(cn)}/fitxa`);
+                if (!res.ok) throw new Error("No se pudo cargar la ficha");
+                const f = await res.json();
+
+                document.getElementById('fitxa-titol').innerText = f.nom_oficial;
+                document.getElementById('fitxa-categoria').innerText = `${f.categoria} · ${f.laboratori || 'CIMA AEMPS'}`;
+                document.getElementById('fitxa-preu').innerText = `${f.preu.toFixed(2).replace('.', ',')} €`;
+
+                if (f.url_prospecte) {
+                    linkProsp.href = f.url_prospecte;
+                    linkProsp.classList.remove('hidden');
+                }
+
+                let alertaUsuariHtml = "";
+                if (usuariActiu && f.contraindicacions_clau) {
+                    const historial = `${usuariActiu.alergies},${usuariActiu.patologies},${usuariActiu.medicacio_habitual}`.toLowerCase();
+                    const contras = f.contraindicacions_clau.split(',').map(c => c.trim().toLowerCase()).filter(Boolean);
+                    const detectades = contras.filter(c => historial.includes(c));
+                    if (detectades.length > 0) {
+                        alertaUsuariHtml = `
+                            <div class="bg-red-50 border-2 border-red-400 text-red-900 p-4 rounded-2xl">
+                                <div class="font-black text-sm uppercase text-red-700 mb-1">🚨 Incompatibilidad detectada con tu perfil (${usuariActiu.nom_complet})</div>
+                                <p class="text-sm font-semibold">Este producto está contraindicado con <b>${detectades.join(', ').toUpperCase()}</b> de tu historial médico.</p>
+                            </div>
+                        `;
+                    }
+                }
+
+                cont.innerHTML = `
+                    ${alertaUsuariHtml}
+                    <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        ${f.url_foto 
+                            ? `<img src="${f.url_foto}" alt="${f.nom_oficial}" class="w-28 h-28 object-contain bg-white rounded-xl p-2 border shrink-0">`
+                            : `<div class="w-28 h-28 flex items-center justify-center text-5xl bg-white rounded-xl border shrink-0">${obtenirIconaProducte(f)}</div>`
+                        }
+                        <div class="space-y-1 text-center sm:text-left">
+                            <div class="text-xs font-bold text-slate-400 uppercase">Principio Activo / Composición</div>
+                            <div class="text-base font-black text-slate-800">${f.principi_actiu}</div>
+                            <div class="text-sm text-slate-500">Laboratorio: ${f.laboratori || 'Autorizado AEMPS'} · CN: <span class="font-mono font-bold">${f.cn}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-50/80 border-2 border-teal-200 p-5 rounded-2xl">
+                        <h4 class="font-black text-teal-900 text-sm uppercase tracking-wide mb-2">🎯 1. ¿Para qué está indicado?</h4>
+                        <p class="text-slate-800 leading-relaxed text-base font-medium">${f.indicacions}</p>
+                    </div>
+
+                    <div class="bg-sky-50/80 border-2 border-sky-200 p-5 rounded-2xl">
+                        <h4 class="font-black text-sky-900 text-sm uppercase tracking-wide mb-2">🕒 2. ¿Cómo y cuándo se debe tomar / aplicar?</h4>
+                        <p class="text-slate-800 leading-relaxed text-base font-medium">${f.com_prendre}</p>
+                    </div>
+
+                    <div class="bg-amber-50/90 border-2 border-amber-200 p-5 rounded-2xl">
+                        <h4 class="font-black text-amber-950 text-sm uppercase tracking-wide mb-2">⛔ 3. ¿Quién NO debe usarlo / Precauciones?</h4>
+                        <p class="text-amber-950 leading-relaxed text-base font-medium">${f.qui_no_pot}</p>
+                        ${f.observacions_cima ? `<p class="mt-2.5 text-sm font-bold text-red-700">⚠️ ${f.observacions_cima}</p>` : ''}
+                    </div>
+                `;
+            } catch (err) {
+                cont.innerHTML = `<p class="text-red-600 font-bold text-center py-6">No se pudo recuperar la información detallada del producto.</p>`;
             }
         }
 
@@ -1052,26 +1855,27 @@
                         clearInterval(intervalEsperaComanda);
                         intervalEsperaComanda = null;
                         tancarModal('modal-espera-guardia');
+                        buidarCistella();
                         mostrarExit(data.moviments || []);
                     } else if (data.estat === 'Rebutjada') {
                         clearInterval(intervalEsperaComanda);
                         intervalEsperaComanda = null;
                         tancarModal('modal-espera-guardia');
                         mostrarBloqueig([
-                            `Venta bloqueada por el farmacéutico: ${data.motiu_rebuig || 'Dispensación denegada en revisión clínica.'}`
+                            `Resolución en mostrador: ${data.motiu_rebuig || 'Operación cancelada o sustituida por alternativa segura.'}`
                         ]);
                     }
                 } catch (err) {
-                    console.error("Error consultando estado del pedido:", err);
+                    console.error("Error consultando estado de la consulta:", err);
                 }
             }, 2000);
         }
 
         async function enviarDispensacioOTC(cnExtra) {
-            tancarModal('modal-cross-sell');
             const items = cistella.map(i => ({ cn: i.cn, quantitat: i.quantitat }));
             const acceptada = Boolean(cnExtra);
             if (acceptada) items.push({ cn: cnExtra, quantitat: 1 });
+            const hiHaCompraPerTercer = cistella.some(i => i.es_per_tercer);
 
             const res = await fetch('/api/dispensar', {
                 method: 'POST',
@@ -1080,52 +1884,106 @@
                     dni_nie: usuariActiu ? usuariActiu.dni_nie : null,
                     items: items,
                     tipus_venda: "Sin Receta (OTC)",
-                    te_venda_creuada: acceptada
+                    te_venda_creuada: acceptada,
+                    es_per_tercer: hiHaCompraPerTercer
                 })
             });
             const data = await res.json();
             if (!data.ok) {
                 mostrarBloqueig(data.alertes);
                 obrirCatalegOTC();
-            } else if (data.pendent_guardia) {
-                buidarCistella();
-                esperarResolucioComanda(data.comanda_cua_id);
             } else {
                 buidarCistella();
                 mostrarExit(data.moviments);
             }
         }
 
-        async function dispensarQR(codiQr, dni, cn, quantitat) {
+        function connectarPerfilDesDeQR() {
+            if (!receptaQRActual || !receptaQRActual.usuari_perfil) return;
+            actualitzarCapcaleraUsuari(receptaQRActual.usuari_perfil);
+            renderitzarDetallReceptaQR();
+        }
+
+        function eliminarMedicamentDeReceptaQR(cn) {
+            if (!receptaQRActual) return;
+            receptaQRActual.items = receptaQRActual.items.filter(it => it.medicament.cn !== cn);
+
+            receptaQRActual.requereix_dni_recollida = receptaQRActual.items.some(it => it.es_controlat);
+            const novesIncomp = [];
+            receptaQRActual.items.forEach(it => {
+                (it.incompatibilitats || []).forEach(c => {
+                    const msg = `${it.medicament.nom_oficial} ↔ ${c}`;
+                    if (!novesIncomp.includes(msg)) novesIncomp.push(msg);
+                });
+            });
+            receptaQRActual.incompatibilitats_detectades = novesIncomp;
+
+            renderitzarDetallReceptaQR();
+        }
+
+        function retirarIncompatiblesReceptaQR() {
+            if (!receptaQRActual) return;
+            receptaQRActual.items = receptaQRActual.items.filter(it => !it.incompatibilitats || it.incompatibilitats.length === 0);
+            receptaQRActual.requereix_dni_recollida = receptaQRActual.items.some(it => it.es_controlat);
+            receptaQRActual.incompatibilitats_detectades = [];
+            tancarModal('modal-bloqueig');
+            renderitzarDetallReceptaQR();
+        }
+
+        async function dispensarQR() {
+            if (!receptaQRActual || receptaQRActual.items.length === 0) return;
+            const titular = receptaQRActual.titular_recepta;
+            const requereixDniRecollida = Boolean(receptaQRActual.requereix_dni_recollida);
+            let dniRecollida = usuariActiu ? usuariActiu.dni_nie : null;
+
+            if (requereixDniRecollida) {
+                const inpRetira = document.getElementById('qr-dni-recollida');
+                dniRecollida = inpRetira ? inpRetira.value.trim().toUpperCase() : '';
+                if (!dniRecollida || dniRecollida.length < 6) {
+                    alert("Esta receta incluye un psicótropo o estupefaciente. Debes indicar el DNI/NIE de la persona que lo recoge.");
+                    if (inpRetira) inpRetira.focus();
+                    return;
+                }
+            }
+
+            const itemsPayload = receptaQRActual.items.map(it => ({
+                cn: it.medicament.cn,
+                quantitat: it.quantitat_prescrita
+            }));
+
             const res = await fetch('/api/dispensar', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    dni_nie: dni,
-                    items: [{ cn: cn, quantitat: quantitat }],
+                    dni_nie: titular.dni_nie,
+                    dni_recollida: dniRecollida,
+                    items: itemsPayload,
                     tipus_venda: "Con Receta (QR)",
-                    codi_qr: codiQr
+                    codi_qr: receptaQRActual.codi_qr
                 })
             });
             const data = await res.json();
             if (!data.ok) {
-                mostrarBloqueig(data.alertes);
-            } else if (data.pendent_guardia) {
-                document.getElementById('detall-qr').classList.add('hidden');
-                esperarResolucioComanda(data.comanda_cua_id);
+                const hiHaCompatibles = receptaQRActual.items.some(it => !it.incompatibilitats || it.incompatibilitats.length === 0);
+                const alertesAmbConsell = [
+                    ...data.alertes,
+                    "🩺 Por favor, consulta con tu médico para que revise y modifique la prescripción del medicamento incompatible."
+                ];
+                mostrarBloqueig(alertesAmbConsell, hiHaCompatibles);
             } else {
                 document.getElementById('detall-qr').classList.add('hidden');
+                document.getElementById('input-codi-qr').value = "";
+                receptaQRActual = null;
                 mostrarExit(data.moviments);
             }
         }
-
-        function testQR(codi) { document.getElementById('input-codi-qr').value = codi; consultarQR(); }
 
         async function consultarQR() {
             const codi = document.getElementById('input-codi-qr').value.trim();
             if (!codi) return;
             const box = document.getElementById('detall-qr');
             box.classList.remove('hidden');
+            box.innerHTML = `<div class="text-center py-4 text-slate-400 font-bold animate-pulse">Validando receta electrónica...</div>`;
 
             const res = await fetch(`/api/recepta/${encodeURIComponent(codi)}`);
             if (!res.ok) {
@@ -1133,29 +1991,184 @@
                 box.innerHTML = `<p class="text-red-600 font-bold">❌ ${err.detail}</p>`;
                 return;
             }
-            const data = await res.json();
-            actualitzarCapcaleraUsuari(data.usuari);
+            receptaQRActual = await res.json();
+            renderitzarDetallReceptaQR();
+        }
+
+        function renderitzarDetallReceptaQR() {
+            const box = document.getElementById('detall-qr');
+            const data = receptaQRActual;
+            if (!data) return;
+
+            const titular = data.titular_recepta;
+
+            if (data.items.length === 0) {
+                box.innerHTML = `
+                    <div class="text-center py-6 space-y-3">
+                        <div class="text-4xl">📋</div>
+                        <p class="font-bold text-slate-700 text-sm">Has retirado todos los medicamentos de esta dispensación.</p>
+                        <p class="text-xs text-slate-500">Consulta con tu médico para ajustar tu receta electrónica.</p>
+                        <button type="button" onclick="consultarQR()" class="bg-indigo-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl">
+                            ↺ Restaurar medicamentos de la receta
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            let bannerPerfilHtml = "";
+            if (usuariActiu && usuariActiu.dni_nie !== titular.dni_nie) {
+                bannerPerfilHtml = `
+                    <div class="mb-4 bg-sky-50 border-2 border-sky-300 text-sky-950 p-3.5 rounded-xl text-xs">
+                        <div class="font-black uppercase text-sky-800 mb-0.5">ℹ️ Recogida de receta de otra persona</div>
+                        Estás identificado como <b>${usuariActiu.nom_complet} (${usuariActiu.dni_nie})</b>, pero esta receta pertenece a <b>${titular.nom_complet} (${titular.dni_nie})</b>. Puedes continuar con la recogida.
+                    </div>
+                `;
+            } else if (data.te_perfil_farmacia && (!usuariActiu || usuariActiu.dni_nie !== titular.dni_nie)) {
+                bannerPerfilHtml = `
+                    <div class="mb-4 bg-teal-50 border-2 border-teal-400 text-teal-950 p-3.5 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-black uppercase text-teal-800">🪪 Perfil APOTHEKA detectado para ${titular.nom_complet}</div>
+                            <span>Se ha validado automáticamente tu historial médico. ¿Deseas conectar tu sesión en pantalla?</span>
+                        </div>
+                        <button type="button" onclick="connectarPerfilDesDeQR()"
+                                class="bg-teal-700 hover:bg-teal-800 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shadow shrink-0">
+                            🔗 Conectar mi Perfil
+                        </button>
+                    </div>
+                `;
+            } else if (!data.te_perfil_farmacia) {
+                bannerPerfilHtml = `
+                    <div class="mb-4 bg-slate-100 border border-slate-300 text-slate-700 p-3 rounded-xl text-xs">
+                        ℹ️ Paciente sin perfil registrado en APOTHEKA · Dispensación según prescripción médica.
+                    </div>
+                `;
+            }
+
+            let alertaClinicaHtml = "";
+            if (data.incompatibilitats_detectades && data.incompatibilitats_detectades.length > 0) {
+                const hiHaCompatibles = data.items.some(it => !it.incompatibilitats || it.incompatibilitats.length === 0);
+                alertaClinicaHtml = `
+                    <div class="mb-4 bg-red-50 border-2 border-red-500 text-red-900 p-4 rounded-xl text-xs space-y-2">
+                        <div class="font-black uppercase text-red-700">🚨 Alerta de incompatibilidad clínica detectada</div>
+                        <p>Se han detectado contraindicaciones con el historial médico de <b>${titular.nom_complet}</b>: <b>${data.incompatibilitats_detectades.join(' · ')}</b>.</p>
+                        <p class="font-bold text-red-800 bg-red-100/80 border border-red-300 rounded-lg px-3 py-2">
+                            🩺 Por favor, consulta con tu médico para que revise y sustituya el medicamento incompatible.
+                        </p>
+                        ${hiHaCompatibles ? `
+                            <button type="button" onclick="retirarIncompatiblesReceptaQR()"
+                                    class="mt-1 bg-red-600 hover:bg-red-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shadow transition">
+                                🗑️ Eliminar medicamento incompatible y continuar con el resto
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            let preuTotalRecepta = 0;
+            const llistaMedicamentsHtml = data.items.map((item, idx) => {
+                const med = item.medicament;
+                const subtotal = med.preu * item.quantitat_prescrita;
+                preuTotalRecepta += subtotal;
+                const esIncomp = item.incompatibilitats && item.incompatibilitats.length > 0;
+
+                return `
+                    <div class="flex flex-col sm:flex-row items-center gap-4 bg-white p-4 rounded-2xl border-2 ${esIncomp ? 'border-red-400 bg-red-50/40' : 'border-slate-200'}">
+                        ${med.url_foto
+                            ? `<img src="${med.url_foto}" alt="${med.nom_oficial}" class="w-20 h-20 object-contain bg-slate-50 rounded-xl p-2 border shrink-0">`
+                            : `<div class="w-20 h-20 flex items-center justify-center text-4xl bg-slate-50 rounded-xl border shrink-0">${obtenirIconaProducte(med)}</div>`
+                        }
+                        <div class="flex-1 min-w-0 text-center sm:text-left">
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                                <span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded">#${idx + 1}</span>
+                                <span class="text-xs font-bold bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded">${item.quantitat_prescrita} envase(s)</span>
+                                ${item.es_controlat ? `<span class="text-[10px] font-black bg-amber-100 text-amber-900 px-2 py-0.5 rounded">Psicótropo / Estupefaciente</span>` : ''}
+                                ${esIncomp ? `<span class="text-[10px] font-black bg-red-600 text-white px-2 py-0.5 rounded">Incompatible (${item.incompatibilitats.join(', ')})</span>` : ''}
+                            </div>
+                            <h4 class="font-black text-sm text-slate-800 mt-1">${med.nom_oficial}</h4>
+                            <p class="text-[11px] text-slate-500">${med.principi_actiu} · Lab: <b>${med.laboratori || 'Autorizado AEMPS'}</b></p>
+                            <div class="text-xs text-indigo-900 bg-indigo-50/80 border border-indigo-200 rounded-lg px-2.5 py-1 mt-1.5 font-semibold">
+                                📋 Pauta: ${item.pauta}
+                            </div>
+                            <div class="mt-2.5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <span class="text-base font-black text-slate-900">${subtotal.toFixed(2).replace('.', ',')} €</span>
+                                <button type="button" onclick="obrirFitxaProducte('${med.cn}')"
+                                        class="text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-xl transition">
+                                    ℹ️ Ficha Farmacéutica
+                                </button>
+                                <button type="button" onclick="eliminarMedicamentDeReceptaQR('${med.cn}')"
+                                        class="text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-xl transition">
+                                    🗑️ Eliminar de la dispensación
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            let controlEstupefaentHtml = "";
+            if (data.requereix_dni_recollida) {
+                const dniPreomplert = usuariActiu ? usuariActiu.dni_nie : "";
+                controlEstupefaentHtml = `
+                    <div class="mt-4 bg-amber-50 border-2 border-amber-400 p-4 rounded-xl">
+                        <div class="text-xs font-black uppercase text-amber-900 mb-1">🛡️ Medicamento Psicótropo / Estupefaciente · Control Legal</div>
+                        <p class="text-[11px] text-amber-800 mb-2.5">Por normativa sanitaria se registra el DNI/NIE del paciente titular (<b>${titular.dni_nie}</b>) y el DNI/NIE de la persona que retira los envases:</p>
+                        <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">DNI/NIE de la persona que recoge *</label>
+                        <input id="qr-dni-recollida" type="text" value="${dniPreomplert}" placeholder="Introduce DNI/NIE de quien recoge"
+                               class="w-full bg-white border-2 border-amber-400 focus:border-indigo-600 rounded-xl px-3.5 py-2 text-sm font-mono uppercase outline-none">
+                    </div>
+                `;
+            }
+
+            const historialHtml = data.usuari_perfil
+                ? `<div class="text-slate-500 pt-1">Historial APOTHEKA: Alergias [<b>${data.usuari_perfil.alergies || 'ninguna'}</b>] · Patologías [<b>${data.usuari_perfil.patologies || 'ninguna'}</b>]</div>`
+                : '';
 
             box.innerHTML = `
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-xs font-bold text-indigo-600 uppercase">Receta Electrónica: ${data.codi_qr}</span>
-                    <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">${data.quantitat_prescrita} envase(s)</span>
+                ${bannerPerfilHtml}
+                ${alertaClinicaHtml}
+
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-black text-indigo-600 uppercase">Receta Electrónica: ${data.codi_qr}</span>
+                    <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg">${data.items.length} medicamento(s)</span>
                 </div>
-                <h4 class="font-black text-lg text-slate-800">${data.medicament.nom_oficial}</h4>
-                <p class="text-sm text-slate-600 mt-1">Titular: <b>${data.usuari.nom_complet}</b> (DNI/NIE: ${data.usuari.dni_nie})</p>
-                <p class="text-xs text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 mt-2 font-semibold">
-                    📋 Pauta médica: ${data.pauta || 'Según indicación médica'}
-                </p>
-                <p class="text-xs text-slate-500 mt-2">Historial: Alergias [${data.usuari.alergies || 'ninguna'}] · Patologías [${data.usuari.patologies || 'ninguna'}]</p>
-                <button onclick="dispensarQR('${data.codi_qr}', '${data.usuari.dni_nie}', '${data.medicament.cn}', ${data.quantitat_prescrita})"
-                        class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-xl">
-                    Validar Compatibilidad y Dispensar
+
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 mb-3 text-xs">
+                    <div><span class="text-slate-400 font-bold uppercase">Paciente Titular:</span> <b class="text-slate-800">${titular.nom_complet}</b> (DNI/NIE: <span class="font-mono font-bold">${titular.dni_nie}</span>)</div>
+                    ${historialHtml}
+                </div>
+
+                <div class="space-y-3 mb-3">
+                    ${llistaMedicamentsHtml}
+                </div>
+
+                ${controlEstupefaentHtml}
+
+                <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase text-slate-500">Importe Total a Dispensar</span>
+                    <span class="text-2xl font-black text-slate-900">${preuTotalRecepta.toFixed(2).replace('.', ',')} €</span>
+                </div>
+
+                <button onclick="dispensarQR()"
+                        class="mt-3 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-2xl shadow transition">
+                    Validar Compatibilidad y Dispensar Receta →
                 </button>
             `;
         }
 
-        function mostrarBloqueig(alertes) {
-            document.getElementById('llista-alertes').innerHTML = alertes.map(a => `<div>🚨 ${a}</div>`).join('');
+        function mostrarBloqueig(alertes, mostrarBotoRetirarIncomp = false) {
+            let html = alertes.map(a => `<div>🚨 ${a}</div>`).join('');
+            if (mostrarBotoRetirarIncomp) {
+                html += `
+                    <div class="pt-3 mt-2 border-t border-red-200">
+                        <button type="button" onclick="retirarIncompatiblesReceptaQR()"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs shadow transition">
+                            🗑️ Eliminar medicamento incompatible y dispensar el resto
+                        </button>
+                    </div>
+                `;
+            }
+            document.getElementById('llista-alertes').innerHTML = html;
             document.getElementById('modal-bloqueig').classList.remove('hidden');
         }
 
